@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فروشگاه جزیره - سیستم انبارگردانی</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        /* === استایل های پایه === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            margin: 0;
+            padding: 15px;
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 25px;
+            overflow: hidden;
+        }
+        
+        /* === هدر و بخش عنوان === */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            font-size: 14px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* === بخش ورودی اطلاعات === */
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #eaeaea;
+        }
+        
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        /* === دکمه ها === */
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        #addBtn {
+            background: #3498db;
+        }
+        
+        #addBtn:hover {
+            background: #2980b9;
+        }
+        
+        .export-btn {
+            background: #f1c40f;
+            color: #2c3e50;
+        }
+        
+        .export-btn:hover {
+            background: #f39c12;
+        }
+        
+        .clear-btn {
+            background: #e74c3c;
+        }
+        
+        .clear-btn:hover {
+            background: #c0392b;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 5px;
+            margin-left: 5px;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+        
+        .edit-btn {
+            background: #f1c40f;
+            color: #2c3e50;
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 5px;
+        }
+        
+        .edit-btn:hover {
+            background: #f39c12;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        
+        /* === جدول داده ها === */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+            border: 1px solid #eaeaea;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th, td {
+            border: 1px solid #eaeaea;
+            padding: 12px 14px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #e9f7fe;
+        }
+        
+        /* === خلاصه اطلاعات === */
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9f7fe;
+            border-radius: 10px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid #d6eaf8;
+        }
+        
+        .summary div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .summary span:last-child {
+            background: #3498db;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 18px;
+            font-size: 13px;
+        }
+        
+        /* === پیام ها === */
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            animation: fadeIn 0.5s;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* === صفحه بندی === */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 18px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .pagination button {
+            padding: 6px 12px;
+            background: #f8f9fa;
+            color: #2c3e50;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+        
+        .pagination button.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .page-info {
+            padding: 6px 12px;
+            background: #e9f7fe;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        /* === انیمیشن ها === */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* === رسپانسیو === */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                border-radius: 12px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+                padding: 15px;
+            }
+            
+            .input-group {
+                min-width: 100%;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                padding: 14px;
+            }
+            
+            .summary {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 13px;
+            }
+            
+            .pagination {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .description {
+                font-size: 13px;
+            }
+            
+            .instructions {
+                padding: 12px;
+                font-size: 13px;
+            }
+            
+            .instructions h3 {
+                font-size: 16px;
+            }
+            
+            .instructions ul {
+                padding-right: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            th, td {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+            
+            .delete-btn, .edit-btn {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+            
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+        }
+        
+        /* === راهنما و دستورالعمل ها === */
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #856404;
+            font-size: 18px;
+        }
+        
+        .instructions ul {
+            margin-bottom: 0;
+            padding-right: 18px;
+        }
+        
+        .icon {
+            font-size: 16px;
+        }
+        
+        /* === پاورقی === */
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eaeaea;
+            color: #7f8c8d;
+            font-size: 13px;
+        }
+        
+        .optional-field {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        /* === حالت ویرایش === */
+        .edit-mode {
+            background-color: #fff3cd;
+        }
+        
+        .save-btn {
+            background: #27ae60;
+        }
+        
+        .save-btn:hover {
+            background: #219653;
+        }
+        
+        .cancel-btn {
+            background: #7f8c8d;
+        }
+        
+        .cancel-btn:hover {
+            background: #636e72;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">ج</div>
+                <h1>فروشگاه جزیره</h1>
+            </div>
+            <p class="description">سیستم انبارگردانی - مدیریت و ثبت موجودی کالاها</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>راهنمای استفاده:</h3>
+            <ul>
+                <li>بارکد کالا را وارد کرده و تعداد را مشخص کنید</li>
+                <li>قیمت مصرف کننده اختیاری است و می‌توانید خالی بگذارید</li>
+                <li>برای افزودن کالا به لیست، دکمه "افزودن به لیست" را بزنید</li>
+                <li>برای ویرایش آیتم‌ها از دکمه ویرایش در جدول استفاده کنید</li>
+                <li>برای دریافت خروجی Excel، دکمه "دریافت خروجی Excel" را بزنید</li>
+            </ul>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="barcode">بارکد کالا <span style="color: red;">*</span></label>
+                <input type="text" id="barcode" placeholder="بارکد را وارد یا اسکن کنید" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label for="quantity">تعداد <span style="color: red;">*</span></label>
+                <input type="number" id="quantity" placeholder="تعداد را وارد کنید" min="1" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label for="price">قیمت مصرف کننده <span class="optional-field">(اختیاری)</span></label>
+                <input type="number" id="price" placeholder="قیمت را وارد کنید" min="0" step="1000" autocomplete="off">
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button id="addBtn">
+                <span class="icon">+</span>
+                افزودن به لیست
+            </button>
+            <button id="clearBtn" class="clear-btn">
+                <span class="icon">×</span>
+                پاک کردن لیست
+            </button>
+            <button id="exportBtn" class="export-btn">
+                <span class="icon">↓</span>
+                دریافت خروجی Excel
+            </button>
+        </div>
+        
+        <div id="message"></div>
+        
+        <div class="summary">
+            <div>
+                <span>تعداد کل آیتم‌ها:</span>
+                <span id="totalItems">0</span>
+            </div>
+            <div>
+                <span>تعداد کل کالاها:</span>
+                <span id="totalQuantity">0</span>
+            </div>
+            <div>
+                <span>صفحه:</span>
+                <span id="currentPage">1</span>
+                <span>از</span>
+                <span id="totalPages">1</span>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>بارکد</th>
+                        <th>تعداد</th>
+                        <th>قیمت مصرف کننده</th>
+                        <th>تاریخ ثبت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- داده ها اینجا نمایش داده می شوند -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination">
+            <button id="firstPage">اولین صفحه</button>
+            <button id="prevPage">قبلی</button>
+            <span class="page-info" id="pageInfo">صفحه 1 از 1</span>
+            <button id="nextPage">بعدی</button>
+            <button id="lastPage">آخرین صفحه</button>
+        </div>
+        
+        <div class="footer">
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۳ | بهینه شده برای موبایل و دسکتاپ
+        </div>
+    </div>
+
+    <script>
+        // ==============================
+        // متغیرهای全局 برنامه
+        // ==============================
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let inventoryItems = [];
+        let itemCounter = 1;
+        let editingItemId = null;
+        
+        // ==============================
+        // توابع اصلی برنامه
+        // ==============================
+        
+        /**
+         * مقداردهی اولیه برنامه
+         */
+        function initializeApp() {
+            // بارگذاری داده های ذخیره شده
+            loadFromLocalStorage();
+            
+            // ثبت event listeners
+            setupEventListeners();
+            
+            // بارگذاری داده ها در صفحه
+            updateSummary();
+            loadInventoryData();
+            
+            // تمرکز روی فیلد بارکد
+            document.getElementById('barcode').focus();
+        }
+        
+        /**
+         * ثبت event listeners برای عناصر صفحه
+         */
+        function setupEventListeners() {
+            const barcodeInput = document.getElementById('barcode');
+            const quantityInput = document.getElementById('quantity');
+            const priceInput = document.getElementById('price');
+            const addBtn = document.getElementById('addBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const firstPageBtn = document.getElementById('firstPage');
+            const prevPageBtn = document.getElementById('prevPage');
+            const nextPageBtn = document.getElementById('nextPage');
+            const lastPageBtn = document.getElementById('lastPage');
+            
+            // رویداد کلیک برای دکمه ها
+            addBtn.addEventListener('click', addItem);
+            clearBtn.addEventListener('click', clearInventory);
+            exportBtn.addEventListener('click', exportToExcel);
+            firstPageBtn.addEventListener('click', () => goToPage(1));
+            prevPageBtn.addEventListener('click', () => changePage(-1));
+            nextPageBtn.addEventListener('click', () => changePage(1));
+            lastPageBtn.addEventListener('click', () => goToPage(Math.ceil(inventoryItems.length / itemsPerPage)));
+            
+            // رویداد کلید Enter برای فیلدهای ورودی
+            barcodeInput.addEventListener('keypress', e => { if (e.key === 'Enter') addItem(); });
+            quantityInput.addEventListener('keypress', e => { if (e.key === 'Enter') addItem(); });
+            priceInput.addEventListener('keypress', e => { if (e.key === 'Enter') addItem(); });
+        }
+        
+        /**
+         * بارگذاری داده ها از localStorage
+         */
+        function loadFromLocalStorage() {
+            const savedItems = localStorage.getItem('inventoryItems');
+            const savedCounter = localStorage.getItem('itemCounter');
+            
+            if (savedItems) {
+                inventoryItems = JSON.parse(savedItems);
+            }
+            
+            if (savedCounter) {
+                itemCounter = parseInt(savedCounter);
+            }
+        }
+        
+        /**
+         * ذخیره داده ها در localStorage
+         */
+        function saveToLocalStorage() {
+            localStorage.setItem('inventoryItems', JSON.stringify(inventoryItems));
+            localStorage.setItem('itemCounter', itemCounter.toString());
+        }
+        
+        /**
+         * افزودن آیتم جدید به لیست
+         */
+        function addItem() {
+            const barcodeInput = document.getElementById('barcode');
+            const quantityInput = document.getElementById('quantity');
+            const priceInput = document.getElementById('price');
+            
+            const barcode = barcodeInput.value.trim();
+            const quantity = parseInt(quantityInput.value);
+            const price = priceInput.value ? parseInt(priceInput.value) : 0;
+            
+            // اعتبارسنجی ورودی ها
+            if (!barcode) {
+                showMessage('لطفاً بارکد را وارد کنید', 'error');
+                barcodeInput.focus();
+                return;
+            }
+            
+            if (isNaN(quantity) || quantity <= 0) {
+                showMessage('لطفاً تعداد معتبر وارد کنید', 'error');
+                quantityInput.focus();
+                return;
+            }
+            
+            // ایجاد یا ویرایش آیتم
+            if (editingItemId !== null) {
+                // حالت ویرایش
+                const itemIndex = inventoryItems.findIndex(item => item.id === editingItemId);
+                if (itemIndex !== -1) {
+                    inventoryItems[itemIndex].barcode = barcode;
+                    inventoryItems[itemIndex].quantity = quantity;
+                    inventoryItems[itemIndex].price = price;
+                    inventoryItems[itemIndex].timestamp = new Date().toLocaleString('fa-IR');
+                    
+                    showMessage('کالا با موفقیت ویرایش شد', 'success');
+                    editingItemId = null;
+                    
+                    // تغییر متن دکمه به افزودن
+                    document.getElementById('addBtn').innerHTML = '<span class="icon">+</span> افزودن به لیست';
+                }
+            } else {
+                // حالت افزودن جدید
+                const newItem = {
+                    id: itemCounter++,
+                    barcode: barcode,
+                    quantity: quantity,
+                    price: price,
+                    timestamp: new Date().toLocaleString('fa-IR')
+                };
+                
+                inventoryItems.push(newItem);
+                showMessage('کالا با موفقیت افزوده شد', 'success');
+            }
+            
+            // بروزرسانی ذخیره‌سازی و نمایش
+            saveToLocalStorage();
+            updateSummary();
+            
+            // محاسبه صفحه جدید برای نمایش آیتم
+            const newPage = Math.ceil(inventoryItems.length / itemsPerPage);
+            if (newPage !== currentPage) {
+                currentPage = newPage;
+            }
+            
+            // بارگذاری مجدد داده ها
+            loadInventoryData();
+            
+            // پاک کردن فیلدها و تمرکز مجدد
+            barcodeInput.value = '';
+            quantityInput.value = '';
+            priceInput.value = '';
+            barcodeInput.focus();
+        }
+        
+        /**
+         * ویرایش آیتم موجود
+         */
+        function editItem(itemId) {
+            const item = inventoryItems.find(item => item.id === itemId);
+            if (!item) return;
+            
+            // پر کردن فرم با داده های آیتم
+            document.getElementById('barcode').value = item.barcode;
+            document.getElementById('quantity').value = item.quantity;
+            document.getElementById('price').value = item.price || '';
+            
+            // تغییر به حالت ویرایش
+            editingItemId = itemId;
+            
+            // تغییر متن دکمه به ویرایش
+            document.getElementById('addBtn').innerHTML = '<span class="icon">✓</span> ذخیره تغییرات';
+            
+            // اسکرول به بالای فرم
+            document.getElementById('barcode').focus();
+            showMessage('در حال ویرایش آیتم. پس از اعمال تغییرات، دکمه ذخیره تغییرات را بزنید.', 'success');
+        }
+        
+        /**
+         * لغو ویرایش
+         */
+        function cancelEdit() {
+            editingItemId = null;
+            
+            // پاک کردن فیلدها
+            document.getElementById('barcode').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('price').value = '';
+            
+            // تغییر متن دکمه به افزودن
+            document.getElementById('addBtn').innerHTML = '<span class="icon">+</span> افزودن به لیست';
+            
+            showMessage('ویرایش لغو شد', 'success');
+            document.getElementById('barcode').focus();
+        }
+        
+        /**
+         * بارگذاری داده ها در جدول
+         */
+        function loadInventoryData() {
+            const tableBody = document.querySelector('#inventoryTable tbody');
+            tableBody.innerHTML = '';
+            
+            if (inventoryItems.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">هیچ داده‌ای برای نمایش وجود ندارد</td></tr>';
+                updatePaginationUI();
+                return;
+            }
+            
+            // محاسبه محدوده رکوردهای قابل نمایش
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, inventoryItems.length);
+            
+            // ایجاد ردیف های جدول
+            for (let i = startIndex; i < endIndex; i++) {
+                addTableRow(inventoryItems[i]);
+            }
+            
+            updatePaginationUI();
+        }
+        
+        /**
+         * افزودن یک ردیف به جدول
+         */
+        function addTableRow(item) {
+            const tableBody = document.querySelector('#inventoryTable tbody');
+            const row = document.createElement('tr');
+            
+            // قالب‌بندی قیمت به صورت عددی با جداکننده هزارگان
+            const formattedPrice = item.price ? item.price.toLocaleString('fa-IR') : '---';
+            
+            row.innerHTML = `
+                <td>${item.id}</td>
+                <td>${item.barcode}</td>
+                <td>${item.quantity}</td>
+                <td>${formattedPrice}</td>
+                <td>${item.timestamp}</td>
+                <td>
+                    <button class="edit-btn" data-id="${item.id}">ویرایش</button>
+                    <button class="delete-btn" data-id="${item.id}">حذف</button>
+                </td>
+            `;
+            
+            tableBody.appendChild(row);
+            
+            // ثبت event listener برای دکمه ویرایش
+            row.querySelector('.edit-btn').addEventListener('click', function() {
+                const itemId = parseInt(this.getAttribute('data-id'));
+                editItem(itemId);
+            });
+            
+            // ثبت event listener برای دکمه حذف
+            row.querySelector('.delete-btn').addEventListener('click', function() {
+                const itemId = parseInt(this.getAttribute('data-id'));
+                deleteItem(itemId);
+            });
+        }
+        
+        /**
+         * حذف یک آیتم از لیست
+         */
+        function deleteItem(itemId) {
+            if (confirm('آیا از حذف این آیتم اطمینان دارید؟')) {
+                inventoryItems = inventoryItems.filter(item => item.id !== itemId);
+                saveToLocalStorage();
+                updateSummary();
+                
+                // اگر صفحه جاری خالی شد، به صفحه قبل برو
+                const totalPages = Math.ceil(inventoryItems.length / itemsPerPage) || 1;
+                if (currentPage > totalPages) {
+                    currentPage = totalPages;
+                }
+                
+                loadInventoryData();
+                showMessage('آیتم با موفقیت حذف شد', 'success');
+            }
+        }
+        
+        /**
+         * پاک کردن تمام لیست
+         */
+        function clearInventory() {
+            if (confirm('آیا از پاک کردن تمام لیست اطمینان دارید؟ این عمل غیرقابل بازگشت است.')) {
+                inventoryItems = [];
+                itemCounter = 1;
+                currentPage = 1;
+                editingItemId = null;
+                saveToLocalStorage();
+                updateSummary();
+                loadInventoryData();
+                
+                // بازنشانی دکمه به حالت افزودن
+                document.getElementById('addBtn').innerHTML = '<span class="icon">+</span> افزودن به لیست';
+                
+                showMessage('همه آیتم‌ها پاک شدند', 'success');
+            }
+        }
+        
+        /**
+         * تغییر صفحه
+         */
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            const totalPages = Math.ceil(inventoryItems.length / itemsPerPage) || 1;
+            
+            if (newPage < 1 || newPage > totalPages) {
+                return;
+            }
+            
+            currentPage = newPage;
+            loadInventoryData();
+        }
+        
+        /**
+         * رفتن به صفحه خاص
+         */
+        function goToPage(page) {
+            const totalPages = Math.ceil(inventoryItems.length / itemsPerPage) || 1;
+            
+            if (page < 1 || page > totalPages) {
+                return;
+            }
+            
+            currentPage = page;
+            loadInventoryData();
+        }
+        
+        /**
+         * بروزرسانی UI صفحه بندی
+         */
+        function updatePaginationUI() {
+            const totalPages = Math.ceil(inventoryItems.length / itemsPerPage) || 1;
+            const pageInfoSpan = document.getElementById('pageInfo');
+            const totalPagesSpan = document.getElementById('totalPages');
+            const currentPageSpan = document.getElementById('currentPage');
+            const firstPageBtn = document.getElementById('firstPage');
+            const prevPageBtn = document.getElementById('prevPage');
+            const nextPageBtn = document.getElementById('nextPage');
+            const lastPageBtn = document.getElementById('lastPage');
+            
+            pageInfoSpan.textContent = `صفحه ${currentPage} از ${totalPages}`;
+            totalPagesSpan.textContent = totalPages;
+            currentPageSpan.textContent = currentPage;
+            
+            firstPageBtn.disabled = currentPage === 1;
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages;
+            lastPageBtn.disabled = currentPage === totalPages;
+        }
+        
+        /**
+         * بروزرسانی خلاصه اطلاعات
+         */
+        function updateSummary() {
+            const totalItemsSpan = document.getElementById('totalItems');
+            const totalQuantitySpan = document.getElementById('totalQuantity');
+            
+            totalItemsSpan.textContent = inventoryItems.length;
+            
+            const totalQty = inventoryItems.reduce((sum, item) => sum + item.quantity, 0);
+            totalQuantitySpan.textContent = totalQty;
+        }
+        
+        /**
+         * نمایش پیام به کاربر
+         */
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+            
+            // پنهان کردن خودکار پیام بعد از 3 ثانیه
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = 'message';
+            }, 3000);
+        }
+        
+        /**
+         * تولید خروجی Excel
+         */
+        function exportToExcel() {
+            if (inventoryItems.length === 0) {
+                showMessage('هیچ داده‌ای برای خروجی وجود ندارد', 'error');
+                return;
+            }
+            
+            try {
+                // ایجاد یک workbook جدید
+                const wb = XLSX.utils.book_new();
+                
+                // تبدیل داده ها به فرمت worksheet
+                const ws = XLSX.utils.json_to_sheet(inventoryItems.map(item => ({
+                    'ردیف': item.id,
+                    'بارکد': item.barcode,
+                    'تعداد': item.quantity,
+                    'قیمت مصرف کننده': item.price || 0,
+                    'تاریخ ثبت': item.timestamp
+                })));
+                
+                // اضافه کردن worksheet به workbook
+                XLSX.utils.book_append_sheet(wb, ws, 'انبارگردانی');
+                
+                // تولید فایل Excel و دانلود
+                const fileName = `انبارگردانی_فروشگاه_جزیره_${new Date().toLocaleDateString('fa-IR')}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+                
+                showMessage('خروجی Excel با موفقیت تولید شد', 'success');
+            } catch (error) {
+                console.error('Error exporting to Excel:', error);
+                showMessage('خطا در تولید خروجی Excel', 'error');
+            }
+        }
+        
+        // ==============================
+        // راه اندازی برنامه پس از بارگذاری DOM
+        // ==============================
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
