@@ -2,9 +2,17 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="انبار جزیره">
     <title>فروشگاه جزیره - سیستم انبارگردانی</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <script src="vendor/xlsx.full.min.js"></script>
     <style>
         /* === استایل های پایه === */
         * {
@@ -482,6 +490,507 @@
         .cancel-btn:hover {
             background: #636e72;
         }
+
+        /* === دکمه نصب اپلیکیشن === */
+        .install-btn {
+            margin: 14px auto 0;
+            background: #fff;
+            color: #2c3e50;
+            border: 2px solid #3498db;
+            padding: 8px 18px;
+            font-size: 13px;
+            border-radius: 999px;
+            width: auto;
+        }
+
+        .install-btn:hover {
+            background: #eef7ff;
+            box-shadow: none;
+        }
+
+        /* === دکمه اسکن بارکد === */
+        .scan-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
+            width: 100%;
+            padding: 16px;
+            font-size: 17px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(39, 174, 96, 0.35);
+        }
+
+        .scan-btn:hover {
+            background: linear-gradient(135deg, #219653 0%, #196f3d 100%);
+        }
+
+        .scan-btn .icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .scan-btn small {
+            font-size: 12px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        /* === پوشش تمام صفحه دوربین === */
+        [hidden] {
+            display: none !important;
+        }
+
+        .scanner-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .scanner-overlay video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .scanner-topbar {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
+            color: #fff;
+        }
+
+        .scanner-title {
+            font-size: 16px;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .scanner-icon-btn {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-size: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            flex: 0 0 auto;
+        }
+
+        .scanner-icon-btn:hover {
+            background: rgba(0, 0, 0, 0.65);
+            box-shadow: none;
+        }
+
+        .scanner-icon-btn.on {
+            background: #f1c40f;
+            color: #2c3e50;
+        }
+
+        .scanner-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(76vw, 340px);
+            height: min(48vw, 215px);
+            z-index: 2;
+        }
+
+        .scanner-frame::before {
+            content: '';
+            position: absolute;
+            inset: -100vmax;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.55) 70%);
+            pointer-events: none;
+        }
+
+        .scanner-corner {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border: 3px solid #2ecc71;
+            border-radius: 4px;
+        }
+
+        .scanner-corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 12px; }
+        .scanner-corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 12px; }
+        .scanner-corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 12px; }
+        .scanner-corner.br { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 12px; }
+
+        .scanner-line {
+            position: absolute;
+            left: 6px;
+            right: 6px;
+            top: 8px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(46, 204, 113, 0) 0%, #2ecc71 20%, #2ecc71 80%, rgba(46, 204, 113, 0) 100%);
+            box-shadow: 0 0 12px rgba(46, 204, 113, 0.9);
+            animation: scanSweep 2.4s ease-in-out infinite;
+        }
+
+        @keyframes scanSweep {
+            0%, 100% { top: 8px; opacity: 0.35; }
+            50% { top: calc(100% - 10px); opacity: 1; }
+        }
+
+        .scanner-hint {
+            position: absolute;
+            z-index: 3;
+            left: 50%;
+            bottom: calc(105px + env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            width: 90%;
+            text-align: center;
+            color: #fff;
+            font-size: 14px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .scanner-session {
+            position: absolute;
+            z-index: 3;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(62px + env(safe-area-inset-bottom));
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+        }
+
+        .scanner-session b {
+            color: #2ecc71;
+        }
+
+        .scanner-bottom {
+            position: absolute;
+            z-index: 3;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: center;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        .scanner-bottom .text-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            padding: 9px 18px;
+            font-size: 14px;
+            border-radius: 999px;
+        }
+
+        .scanner-bottom .text-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: none;
+        }
+
+        .scanner-flash {
+            position: absolute;
+            inset: 0;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .scanner-flash.on {
+            animation: scanFlash 0.35s ease-out;
+        }
+
+        @keyframes scanFlash {
+            0% { opacity: 0.85; }
+            100% { opacity: 0; }
+        }
+
+        /* === پنجره ثبت کالای اسکن شده === */
+        .scan-dialog-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .scan-dialog {
+            width: 100%;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+            animation: sheetUp 0.25s ease-out;
+            color: #2c3e50;
+        }
+
+        @keyframes sheetUp {
+            from { transform: translateY(40px); opacity: 0.4; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (min-width: 620px) {
+            .scan-dialog-wrap {
+                align-items: center;
+            }
+
+            .scan-dialog {
+                max-width: 470px;
+                border-radius: 20px;
+                padding: 22px;
+                animation: dialogIn 0.2s ease-out;
+            }
+
+            @keyframes dialogIn {
+                from { transform: scale(0.94); opacity: 0; }
+                to { transform: scale(1); opacity: 1; }
+            }
+        }
+
+        .scan-dialog-handle {
+            width: 44px;
+            height: 5px;
+            border-radius: 999px;
+            background: #dfe6e9;
+            margin: 0 auto 14px;
+        }
+
+        .scan-dialog-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .scan-dialog-head h2 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .scan-dialog-head p {
+            margin: 3px 0 0;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .dialog-close-btn {
+            background: #f1f3f5;
+            color: #2c3e50;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 17px;
+            flex: 0 0 auto;
+        }
+
+        .dialog-close-btn:hover {
+            background: #e9ecef;
+            box-shadow: none;
+        }
+
+        .barcode-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #eef7ff;
+            border: 1px dashed #a9cce3;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: 1px;
+            direction: ltr;
+            text-align: left;
+            word-break: break-all;
+        }
+
+        .barcode-chip small {
+            font-size: 11px;
+            font-weight: 500;
+            color: #5499c7;
+            letter-spacing: 0;
+            direction: rtl;
+        }
+
+        .dup-notice {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            color: #8d6e00;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+
+        .dup-notice b {
+            color: #6d5200;
+        }
+
+        .field-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .field-row .field {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .field label span {
+            font-weight: 400;
+            font-size: 11px;
+            color: #95a5a6;
+        }
+
+        .qty-stepper {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .qty-stepper input {
+            flex: 1;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 10px;
+            min-width: 0;
+        }
+
+        .step-btn {
+            flex: 0 0 52px;
+            width: 52px;
+            padding: 0;
+            font-size: 24px;
+            font-weight: 500;
+            background: #eef2f5;
+            color: #2c3e50;
+            border-radius: 10px;
+            line-height: 1;
+        }
+
+        .step-btn:hover {
+            background: #dfe6e9;
+            box-shadow: none;
+        }
+
+        .field input.invalid {
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+        }
+
+        .field-error {
+            color: #c0392b;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .scan-dialog-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .scan-dialog-actions button {
+            padding: 14px;
+            font-size: 15px;
+            border-radius: 12px;
+        }
+
+        .merge-btn {
+            background: #27ae60;
+        }
+
+        .merge-btn:hover {
+            background: #219653;
+        }
+
+        .scan-dialog-actions .cancel-btn {
+            background: #f1f3f5;
+            color: #636e72;
+        }
+
+        .scan-dialog-actions .cancel-btn:hover {
+            background: #e9ecef;
+            box-shadow: none;
+        }
+
+        .row-flash {
+            animation: rowFlash 1.8s ease;
+        }
+
+        @keyframes rowFlash {
+            0%, 100% { background-color: transparent; }
+            25%, 60% { background-color: #fff3cd; }
+        }
+
+        .scanner-open {
+            overflow: hidden;
+        }
+
+        .dialog-open {
+            overflow: hidden;
+        }
+
+        .no-camera-note {
+            color: #7f8c8d;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            .scan-dialog-head h2 {
+                font-size: 17px;
+            }
+
+            .field-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
     </style>
 </head>
 <body>
@@ -492,19 +1001,30 @@
                 <h1>فروشگاه جزیره</h1>
             </div>
             <p class="description">سیستم انبارگردانی - مدیریت و ثبت موجودی کالاها</p>
+            <button id="installBtn" class="install-btn" type="button" hidden>
+                <span class="icon">↓</span>
+                نصب برنامه روی گوشی
+            </button>
         </header>
         
         <div class="instructions">
             <h3>راهنمای استفاده:</h3>
             <ul>
-                <li>بارکد کالا را وارد کرده و تعداد را مشخص کنید</li>
+                <li>برای اسکن، دکمه سبز «اسکن بارکد با دوربین» را بزنید؛ هر بارکد که اسکن شود، پنجره تعداد و قیمت باز می‌شود</li>
+                <li>بعد از ثبت، دوربین روشن می‌ماند تا کالای بعدی را اسکن کنید</li>
+                <li>یا مثل قبل، بارکد را دستی وارد کرده و تعداد را مشخص کنید</li>
                 <li>قیمت مصرف کننده اختیاری است و می‌توانید خالی بگذارید</li>
-                <li>برای افزودن کالا به لیست، دکمه "افزودن به لیست" را بزنید</li>
                 <li>برای ویرایش آیتم‌ها از دکمه ویرایش در جدول استفاده کنید</li>
                 <li>برای دریافت خروجی Excel، دکمه "دریافت خروجی Excel" را بزنید</li>
             </ul>
         </div>
-        
+
+        <button id="scanBtn" class="scan-btn" type="button">
+            <span class="icon">▣</span>
+            اسکن بارکد با دوربین
+            <small>(حالت اسکن)</small>
+        </button>
+
         <div class="input-section">
             <div class="input-group">
                 <label for="barcode">بارکد کالا <span style="color: red;">*</span></label>
@@ -513,12 +1033,12 @@
             
             <div class="input-group">
                 <label for="quantity">تعداد <span style="color: red;">*</span></label>
-                <input type="number" id="quantity" placeholder="تعداد را وارد کنید" min="1" autocomplete="off">
+                <input type="text" id="quantity" placeholder="تعداد را وارد کنید" inputmode="numeric" autocomplete="off">
             </div>
             
             <div class="input-group">
                 <label for="price">قیمت مصرف کننده <span class="optional-field">(اختیاری)</span></label>
-                <input type="number" id="price" placeholder="قیمت را وارد کنید" min="0" step="1000" autocomplete="off">
+                <input type="text" id="price" placeholder="قیمت را وارد کنید" inputmode="numeric" autocomplete="off">
             </div>
         </div>
         
@@ -583,10 +1103,84 @@
         </div>
         
         <div class="footer">
-            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۳ | بهینه شده برای موبایل و دسکتاپ
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۴ | دارای اسکنر بارکد و قابل نصب روی اندروید
         </div>
     </div>
 
+    <!-- === حالت اسکن با دوربین === -->
+    <div id="scannerOverlay" class="scanner-overlay" hidden aria-hidden="true">
+        <video id="scannerVideo" playsinline muted autoplay></video>
+        <div class="scanner-flash" id="scannerFlash"></div>
+
+        <div class="scanner-topbar">
+            <button id="scannerClose" class="scanner-icon-btn" type="button" aria-label="بستن اسکنر">✕</button>
+            <div class="scanner-title">اسکن بارکد</div>
+            <button id="torchBtn" class="scanner-icon-btn" type="button" aria-label="چراغ دوربین" hidden>☀</button>
+        </div>
+
+        <div class="scanner-frame" aria-hidden="true">
+            <span class="scanner-corner tl"></span>
+            <span class="scanner-corner tr"></span>
+            <span class="scanner-corner bl"></span>
+            <span class="scanner-corner br"></span>
+            <span class="scanner-line"></span>
+        </div>
+
+        <div class="scanner-hint" id="scannerHint">دوربین در حال آماده‌سازی…</div>
+        <div class="scanner-session">این نشست: <b id="scanSessionCount">0</b> کالا</div>
+        <div class="scanner-bottom">
+            <button id="scannerManualBtn" class="text-btn" type="button">ورود دستی بارکد</button>
+        </div>
+    </div>
+
+    <!-- === پنجره ثبت کالای اسکن‌شده === -->
+    <div id="scanDialogWrap" class="scan-dialog-wrap" hidden>
+        <div class="scan-dialog" role="dialog" aria-modal="true" aria-labelledby="scanDialogTitle">
+            <div class="scan-dialog-handle"></div>
+
+            <div class="scan-dialog-head">
+                <div>
+                    <h2 id="scanDialogTitle">ثبت کالای اسکن‌شده</h2>
+                    <p>تعداد و قیمت را وارد کنید</p>
+                </div>
+                <button id="scanDialogClose" class="dialog-close-btn" type="button" aria-label="بستن">✕</button>
+            </div>
+
+            <div class="barcode-chip">
+                <span id="scanBarcodeValue">---</span>
+                <small id="scanBarcodeFormat"></small>
+            </div>
+
+            <div id="dupNotice" class="dup-notice" hidden></div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="scanQty">تعداد <span>(اجباری)</span></label>
+                    <div class="qty-stepper">
+                        <button class="step-btn" type="button" data-step="-1" aria-label="کاهش تعداد">−</button>
+                        <input type="text" id="scanQty" inputmode="numeric" autocomplete="off" value="1">
+                        <button class="step-btn" type="button" data-step="1" aria-label="افزایش تعداد">+</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="scanPrice">قیمت مصرف کننده <span>(اختیاری)</span></label>
+                    <input type="text" id="scanPrice" inputmode="numeric" autocomplete="off" placeholder="مثلاً 25000">
+                </div>
+            </div>
+
+            <div id="scanFieldError" class="field-error" hidden></div>
+            <div id="scanPriceHint" class="no-camera-note" hidden></div>
+
+            <div class="scan-dialog-actions">
+                <button id="scanMergeBtn" class="merge-btn" type="button" hidden>افزودن به ردیف موجود</button>
+                <button id="scanSaveNewDupBtn" class="save-btn" type="button" hidden>ثبت به عنوان ردیف جدید</button>
+                <button id="scanSaveBtn" class="save-btn" type="button">ثبت و اسکن بعدی</button>
+                <button id="scanCancelBtn" class="cancel-btn" type="button">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/zxing.min.js"></script>
     <script>
         // ==============================
         // متغیرهای全局 برنامه
@@ -596,6 +1190,10 @@
         let inventoryItems = [];
         let itemCounter = 1;
         let editingItemId = null;
+
+        // حافظه قیمت و تعداد هر بارکد (برای پیشنهاد خودکار در اسکن بعدی)
+        const BARCODE_META_KEY = 'barcodeMeta';
+        let barcodeMeta = {};
         
         // ==============================
         // توابع اصلی برنامه
@@ -611,12 +1209,19 @@
             // ثبت event listeners
             setupEventListeners();
             
+            // آماده سازی اسکنر و قابلیت نصب روی اندروید
+            setupScanner();
+            setupInstallPrompt();
+            registerServiceWorker();
+            
             // بارگذاری داده ها در صفحه
             updateSummary();
             loadInventoryData();
             
-            // تمرکز روی فیلد بارکد
-            document.getElementById('barcode').focus();
+            // تمرکز روی فیلد بارکد فقط در دسکتاپ (در موبایل کیبورد باز نشود)
+            if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+                document.getElementById('barcode').focus();
+            }
         }
         
         /**
@@ -647,6 +1252,19 @@
             barcodeInput.addEventListener('keypress', e => { if (e.key === 'Enter') addItem(); });
             quantityInput.addEventListener('keypress', e => { if (e.key === 'Enter') addItem(); });
             priceInput.addEventListener('keypress', e => { if (e.key === 'Enter') addItem(); });
+
+            // اگر این بارکد قبلاً ثبت شده باشد، قیمت قبلی به‌صورت خودکار پیشنهاد می‌شود
+            barcodeInput.addEventListener('change', () => {
+                if (editingItemId !== null) return;
+
+                const code = toEnglishDigits(barcodeInput.value.trim());
+                const meta = barcodeMeta[code];
+
+                if (meta && meta.price && !priceInput.value) {
+                    priceInput.value = meta.price;
+                    showMessage('قیمت قبلی این بارکد به‌صورت خودکار وارد شد', 'success');
+                }
+            });
         }
         
         /**
@@ -655,13 +1273,26 @@
         function loadFromLocalStorage() {
             const savedItems = localStorage.getItem('inventoryItems');
             const savedCounter = localStorage.getItem('itemCounter');
+            const savedMeta = localStorage.getItem(BARCODE_META_KEY);
             
             if (savedItems) {
-                inventoryItems = JSON.parse(savedItems);
+                try {
+                    inventoryItems = JSON.parse(savedItems) || [];
+                } catch (error) {
+                    inventoryItems = [];
+                }
             }
             
             if (savedCounter) {
-                itemCounter = parseInt(savedCounter);
+                itemCounter = parseInt(savedCounter, 10) || 1;
+            }
+            
+            if (savedMeta) {
+                try {
+                    barcodeMeta = JSON.parse(savedMeta) || {};
+                } catch (error) {
+                    barcodeMeta = {};
+                }
             }
         }
         
@@ -681,9 +1312,9 @@
             const quantityInput = document.getElementById('quantity');
             const priceInput = document.getElementById('price');
             
-            const barcode = barcodeInput.value.trim();
-            const quantity = parseInt(quantityInput.value);
-            const price = priceInput.value ? parseInt(priceInput.value) : 0;
+            const barcode = toEnglishDigits(barcodeInput.value.trim());
+            const quantity = parseNumber(quantityInput.value);
+            const price = priceInput.value.trim() ? parseNumber(priceInput.value) : 0;
             
             // اعتبارسنجی ورودی ها
             if (!barcode) {
@@ -695,6 +1326,12 @@
             if (isNaN(quantity) || quantity <= 0) {
                 showMessage('لطفاً تعداد معتبر وارد کنید', 'error');
                 quantityInput.focus();
+                return;
+            }
+
+            if (priceInput.value.trim() && (isNaN(price) || price < 0)) {
+                showMessage('لطفاً قیمت معتبر وارد کنید', 'error');
+                priceInput.focus();
                 return;
             }
             
@@ -729,6 +1366,7 @@
             }
             
             // بروزرسانی ذخیره‌سازی و نمایش
+            rememberBarcodeMeta(barcode, quantity, price);
             saveToLocalStorage();
             updateSummary();
             
@@ -820,6 +1458,7 @@
         function addTableRow(item) {
             const tableBody = document.querySelector('#inventoryTable tbody');
             const row = document.createElement('tr');
+            row.dataset.id = item.id;
             
             // قالب‌بندی قیمت به صورت عددی با جداکننده هزارگان
             const formattedPrice = item.price ? item.price.toLocaleString('fa-IR') : '---';
@@ -1007,6 +1646,743 @@
             }
         }
         
+        // ==============================
+        // اسکنر بارکد با دوربین (حالت اسکن)
+        // ==============================
+        const SCAN_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'code_93', 'itf', 'codabar', 'qr_code', 'data_matrix', 'pdf417', 'aztec'];
+
+        const scanState = {
+            active: false,
+            paused: false,
+            stream: null,
+            detector: null,
+            nativeTimer: null,
+            zxingReader: null,
+            zxingControls: null,
+            torchOn: false,
+            torchSupported: false,
+            ignoreValue: '',
+            ignoreUntil: 0,
+            sessionCount: 0,
+            pending: null
+        };
+
+        let scanAudioContext = null;
+
+        /**
+         * تبدیل اعداد فارسی/عربی به انگلیسی
+         */
+        function toEnglishDigits(value) {
+            const map = {
+                '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+                '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+                '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+                '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9'
+            };
+            return String(value == null ? '' : value).replace(/[۰-۹٠-٩]/g, ch => map[ch] || ch);
+        }
+
+        /**
+         * تبدیل متن به عدد صحیح؛ اگر متن عدد نباشد NaN برمی‌گرداند
+         */
+        function parseNumber(value) {
+            const normalized = toEnglishDigits(value).replace(/[,\s٬]/g, '');
+            if (!/^\d+$/.test(normalized)) return NaN;
+            return parseInt(normalized, 10);
+        }
+
+        /**
+         * نام قابل نمایش فرمت بارکد
+         */
+        function formatLabel(format) {
+            const text = String(format == null ? '' : format).trim();
+            if (!text || /^\d+$/.test(text)) return '';
+            return text.replace(/_/g, '-').toUpperCase();
+        }
+
+        /**
+         * به خاطر سپردن تعداد و قیمت هر بارکد
+         */
+        function rememberBarcodeMeta(code, quantity, price) {
+            const previous = barcodeMeta[code] || {};
+
+            barcodeMeta[code] = {
+                quantity: quantity,
+                price: price > 0 ? price : (previous.price || 0)
+            };
+
+            try {
+                localStorage.setItem(BARCODE_META_KEY, JSON.stringify(barcodeMeta));
+            } catch (error) {
+                // اگر حافظه پر باشد، ذخیره قیمت‌ها نادیده گرفته می‌شود
+            }
+        }
+
+        /**
+         * ثبت رویدادهای اسکنر
+         */
+        function setupScanner() {
+            document.getElementById('scanBtn').addEventListener('click', openScanner);
+            document.getElementById('scannerClose').addEventListener('click', closeScanner);
+
+            document.getElementById('scannerManualBtn').addEventListener('click', () => {
+                closeScanner();
+                const barcodeInput = document.getElementById('barcode');
+                barcodeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                barcodeInput.focus();
+            });
+
+            document.getElementById('torchBtn').addEventListener('click', toggleTorch);
+
+            document.getElementById('scanSaveBtn').addEventListener('click', () => saveScannedItem('new'));
+            document.getElementById('scanMergeBtn').addEventListener('click', () => saveScannedItem('merge'));
+            document.getElementById('scanSaveNewDupBtn').addEventListener('click', () => saveScannedItem('new'));
+            document.getElementById('scanCancelBtn').addEventListener('click', cancelScanDialog);
+            document.getElementById('scanDialogClose').addEventListener('click', cancelScanDialog);
+
+            // کلیک روی پس‌زمینه تیره = انصراف و برگشت به دوربین
+            document.getElementById('scanDialogWrap').addEventListener('click', event => {
+                if (event.target === event.currentTarget) {
+                    cancelScanDialog();
+                }
+            });
+
+            document.querySelectorAll('.qty-stepper .step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById('scanQty');
+                    const current = parseNumber(input.value) || 0;
+                    input.value = Math.max(1, current + parseInt(btn.dataset.step, 10));
+                    input.classList.remove('invalid');
+                });
+            });
+
+            document.getElementById('scanQty').addEventListener('input', clearScanError);
+            document.getElementById('scanPrice').addEventListener('input', clearScanError);
+
+            // Enter در فیلدها = ثبت
+            document.querySelectorAll('#scanQty, #scanPrice').forEach(input => {
+                input.addEventListener('keypress', event => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        submitScanDialog();
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && scanState.active) {
+                    closeScanner();
+                }
+            });
+
+            window.addEventListener('pagehide', () => {
+                if (scanState.active) closeScanner();
+            });
+        }
+
+        /**
+         * باز کردن حالت اسکن
+         */
+        async function openScanner() {
+            if (!window.isSecureContext) {
+                showMessage('برای استفاده از دوربین، برنامه باید با HTTPS یا localhost باز شود', 'error');
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showMessage('مرورگر شما از دوربین پشتیبانی نمی‌کند. لطفاً از Chrome استفاده کنید', 'error');
+                return;
+            }
+
+            scanState.active = true;
+            scanState.sessionCount = 0;
+            document.getElementById('scanSessionCount').textContent = '0';
+            document.getElementById('scannerOverlay').hidden = false;
+            document.getElementById('scannerOverlay').setAttribute('aria-hidden', 'false');
+            document.body.classList.add('scanner-open');
+
+            scanState.torchOn = false;
+            document.getElementById('torchBtn').classList.remove('on');
+
+            // آماده‌سازی صدا در همان کلیک کاربر (برای صدای بوق)
+            primeAudio();
+
+            try {
+                await startScanning();
+            } catch (error) {
+                if (scanState.active) {
+                    handleCameraError(error);
+                } else {
+                    stopScanning();
+                }
+            }
+        }
+
+        /**
+         * بستن حالت اسکن
+         */
+        function closeScanner() {
+            scanState.active = false;
+            closeScanDialog(false);
+            stopScanning();
+
+            document.getElementById('scannerOverlay').hidden = true;
+            document.getElementById('scannerOverlay').setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('scanner-open');
+            document.getElementById('torchBtn').classList.remove('on');
+            setScannerHint('دوربین در حال آماده‌سازی…');
+        }
+
+        /**
+         * روشن کردن دوربین: اول BarcodeDetector مرورگر، در صورت نبود از ZXing
+         */
+        async function startScanning() {
+            stopScanning();
+            scanState.paused = false;
+            setScannerHint('در حال روشن کردن دوربین…');
+
+            const video = document.getElementById('scannerVideo');
+
+            if ('BarcodeDetector' in window) {
+                try {
+                    const supportedFormats = await window.BarcodeDetector.getSupportedFormats();
+                    const formats = SCAN_FORMATS.filter(format => supportedFormats.includes(format));
+
+                    if (formats.length === 0) throw new Error('no-supported-formats');
+
+                    scanState.detector = new window.BarcodeDetector({ formats: formats });
+                    scanState.stream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: {
+                            facingMode: { ideal: 'environment' },
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }
+                    });
+
+                    // اگر کاربر در این فاصله اسکنر را بست، دوربین خاموش شود
+                    if (!scanState.active) {
+                        stopScanning();
+                        return;
+                    }
+
+                    video.srcObject = scanState.stream;
+                    await video.play();
+
+                    if (!scanState.active) {
+                        stopScanning();
+                        return;
+                    }
+
+                    updateTorchAvailability();
+                    scanState.nativeTimer = setInterval(scanNativeFrame, 250);
+                    setScannerHint('بارکد را داخل کادر قرار دهید');
+                    return;
+                } catch (error) {
+                    if (error && ['NotAllowedError', 'SecurityError', 'NotFoundError', 'NotReadableError'].includes(error.name)) {
+                        throw error;
+                    }
+                    console.warn('BarcodeDetector در دسترس نیست، تلاش با ZXing:', error);
+                    stopScanning();
+                }
+            }
+
+            if (window.ZXing) {
+                startZXingScanner(video);
+                return;
+            }
+
+            const error = new Error('مرورگر از اسکن بارکد پشتیبانی نمی‌کند');
+            error.name = 'ScannerUnsupported';
+            throw error;
+        }
+
+        /**
+         * خواندن فریم‌های دوربین با BarcodeDetector
+         */
+        async function scanNativeFrame() {
+            if (!scanState.active || scanState.paused || !scanState.detector || !scanState.stream) return;
+
+            const video = document.getElementById('scannerVideo');
+            if (!video.videoWidth) return;
+
+            try {
+                const results = await scanState.detector.detect(video);
+                if (results && results.length > 0) {
+                    handleDetectedBarcode(results[0].rawValue, results[0].format);
+                }
+            } catch (error) {
+                // خطای موقت در خواندن فریم؛ فریم بعدی امتحان می‌شود
+            }
+        }
+
+        /**
+         * خواندن بارکد با کتابخانه ZXing (برای مرورگرهای بدون BarcodeDetector)
+         */
+        function startZXingScanner(video) {
+            const hints = new Map();
+            hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+                window.ZXing.BarcodeFormat.EAN_13,
+                window.ZXing.BarcodeFormat.EAN_8,
+                window.ZXing.BarcodeFormat.UPC_A,
+                window.ZXing.BarcodeFormat.UPC_E,
+                window.ZXing.BarcodeFormat.CODE_128,
+                window.ZXing.BarcodeFormat.CODE_39,
+                window.ZXing.BarcodeFormat.CODE_93,
+                window.ZXing.BarcodeFormat.ITF,
+                window.ZXing.BarcodeFormat.CODABAR,
+                window.ZXing.BarcodeFormat.QR_CODE
+            ]);
+            hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
+
+            const reader = new window.ZXing.BrowserMultiFormatReader(hints, 250);
+            scanState.zxingReader = reader;
+
+            reader.decodeFromConstraints({
+                audio: false,
+                video: {
+                    facingMode: { ideal: 'environment' },
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            }, video, (result, error, controls) => {
+                if (controls && controls !== scanState.zxingControls) {
+                    scanState.zxingControls = controls;
+                    updateTorchAvailability();
+                }
+
+                if (result && !scanState.paused) {
+                    handleDetectedBarcode(result.getText(), result.getBarcodeFormat());
+                }
+            }).then(() => {
+                if (!scanState.active) {
+                    try { reader.reset(); } catch (error) { /* نادیده */ }
+                    return;
+                }
+                setScannerHint('بارکد را داخل کادر قرار دهید');
+            }).catch(error => {
+                if (scanState.active) {
+                    handleCameraError(error);
+                } else {
+                    stopScanning();
+                }
+            });
+        }
+
+        /**
+         * خاموش کردن دوربین و توقف پردازش تصویر
+         */
+        function stopScanning() {
+            if (scanState.nativeTimer) {
+                clearInterval(scanState.nativeTimer);
+                scanState.nativeTimer = null;
+            }
+
+            if (scanState.zxingReader) {
+                try { scanState.zxingReader.reset(); } catch (error) { /* نادیده */ }
+                scanState.zxingReader = null;
+            }
+
+            if (scanState.zxingControls) {
+                try { scanState.zxingControls.stop(); } catch (error) { /* نادیده */ }
+                scanState.zxingControls = null;
+            }
+
+            if (scanState.stream) {
+                scanState.stream.getTracks().forEach(track => track.stop());
+                scanState.stream = null;
+            }
+
+            const video = document.getElementById('scannerVideo');
+            if (video) video.srcObject = null;
+
+            scanState.detector = null;
+            scanState.torchOn = false;
+            scanState.torchSupported = false;
+        }
+
+        /**
+         * پردازش بارکد شناسایی‌شده
+         */
+        function handleDetectedBarcode(rawValue, format) {
+            if (!scanState.active || scanState.paused) return;
+
+            const code = toEnglishDigits(String(rawValue || '')).trim();
+            if (!code) return;
+
+            // اگر همین بارکد هنوز جلوی دوربین است، دوباره پنجره باز نشود
+            if (code === scanState.ignoreValue) {
+                if (Date.now() < scanState.ignoreUntil) {
+                    scanState.ignoreUntil = Date.now() + 1500;
+                    return;
+                }
+                scanState.ignoreValue = '';
+            }
+
+            scanState.paused = true;
+            scanState.pending = {
+                code: code,
+                format: formatLabel(format)
+            };
+
+            flashScanner();
+            vibrate();
+            playBeep();
+            openScanDialog(code);
+        }
+
+        /**
+         * نمایش پنجره تعداد و قیمت (روی تصویر دوربین)
+         */
+        function openScanDialog(code) {
+            const qtyInput = document.getElementById('scanQty');
+            const priceInput = document.getElementById('scanPrice');
+            const meta = barcodeMeta[code] || {};
+            const duplicates = inventoryItems.filter(item => item.barcode === code);
+            const totalExistingQty = duplicates.reduce((sum, item) => sum + item.quantity, 0);
+
+            document.getElementById('scanBarcodeValue').textContent = code;
+
+            const formatLabel = document.getElementById('scanBarcodeFormat');
+            formatLabel.textContent = scanState.pending && scanState.pending.format ? scanState.pending.format : '';
+            formatLabel.hidden = !formatLabel.textContent;
+
+            qtyInput.value = meta.quantity || 1;
+            priceInput.value = meta.price || '';
+
+            const priceHint = document.getElementById('scanPriceHint');
+            if (meta.price) {
+                priceHint.textContent = 'آخرین قیمت ثبت‌شده برای این بارکد: ' + Number(meta.price).toLocaleString('fa-IR') + ' تومان';
+                priceHint.hidden = false;
+            } else {
+                priceHint.hidden = true;
+            }
+
+            const dupNotice = document.getElementById('dupNotice');
+            if (duplicates.length > 0) {
+                dupNotice.innerHTML = `این بارکد قبلاً <b>${duplicates.length.toLocaleString('fa-IR')}</b> ردیف ثبت شده است (مجموع تعداد: <b>${totalExistingQty.toLocaleString('fa-IR')}</b>).<br>تعداد وارد شده به ردیف موجود اضافه شود یا ردیف جدید ساخته شود؟`;
+                dupNotice.hidden = false;
+            } else {
+                dupNotice.hidden = true;
+            }
+
+            document.getElementById('scanMergeBtn').hidden = duplicates.length === 0;
+            document.getElementById('scanSaveNewDupBtn').hidden = duplicates.length === 0;
+            document.getElementById('scanSaveBtn').hidden = duplicates.length > 0;
+
+            document.getElementById('scanDialogTitle').textContent = duplicates.length > 0 ? 'این بارکد قبلاً ثبت شده' : 'ثبت کالای اسکن‌شده';
+
+            clearScanError();
+            document.getElementById('scanDialogWrap').hidden = false;
+            document.body.classList.add('dialog-open');
+            document.querySelector('#scanDialogWrap .scan-dialog').scrollTop = 0;
+        }
+
+        /**
+         * ثبت کالای اسکن‌شده
+         * mode = 'new' (ردیف جدید) یا 'merge' (افزودن به ردیف موجود)
+         */
+        function saveScannedItem(mode) {
+            if (!scanState.pending) return;
+
+            const code = scanState.pending.code;
+            const qtyInput = document.getElementById('scanQty');
+            const priceInput = document.getElementById('scanPrice');
+            const quantity = parseNumber(qtyInput.value);
+            const priceRaw = toEnglishDigits(priceInput.value.trim());
+            const price = priceRaw ? parseNumber(priceRaw) : 0;
+
+            if (isNaN(quantity) || quantity <= 0) {
+                showScanError('تعداد باید یک عدد بزرگ‌تر از صفر باشد', qtyInput);
+                return;
+            }
+
+            if (priceRaw && (isNaN(price) || price < 0)) {
+                showScanError('قیمت وارد شده معتبر نیست', priceInput);
+                return;
+            }
+
+            const existing = inventoryItems.find(item => item.barcode === code);
+            let savedItem;
+            let merged = false;
+
+            if (mode === 'merge' && existing) {
+                existing.quantity += quantity;
+                if (price > 0) existing.price = price;
+                savedItem = existing;
+                merged = true;
+            } else {
+                savedItem = {
+                    id: itemCounter++,
+                    barcode: code,
+                    quantity: quantity,
+                    price: price,
+                    timestamp: new Date().toLocaleString('fa-IR')
+                };
+                inventoryItems.push(savedItem);
+            }
+
+            rememberBarcodeMeta(code, quantity, price);
+            saveToLocalStorage();
+            updateSummary();
+
+            // نمایش صفحه‌ای که آیتم در آن قرار دارد
+            const rowIndex = inventoryItems.findIndex(item => item.id === savedItem.id);
+            currentPage = Math.max(1, Math.floor(rowIndex / itemsPerPage) + 1);
+            loadInventoryData();
+            highlightRow(savedItem.id);
+
+            scanState.sessionCount++;
+            document.getElementById('scanSessionCount').textContent = scanState.sessionCount.toLocaleString('fa-IR');
+
+            closeScanDialog(false);
+            showMessage(merged ? 'تعداد به ردیف موجود اضافه شد' : 'کالا با موفقیت ثبت شد', 'success');
+            resumeScanning(code);
+        }
+
+        /**
+         * بستن پنجره ثبت
+         */
+        function closeScanDialog(resetPause) {
+            document.getElementById('scanDialogWrap').hidden = true;
+            document.body.classList.remove('dialog-open');
+            scanState.pending = null;
+            if (resetPause) scanState.paused = false;
+        }
+
+        /**
+         * ثبت با کلید Enter
+         */
+        function submitScanDialog() {
+            if (!document.getElementById('scanSaveBtn').hidden) {
+                saveScannedItem('new');
+            } else {
+                saveScannedItem('merge');
+            }
+        }
+
+        /**
+         * انصراف از ثبت و برگشت به دوربین
+         */
+        function cancelScanDialog() {
+            const code = scanState.pending ? scanState.pending.code : '';
+            closeScanDialog(false);
+            resumeScanning(code);
+        }
+
+        /**
+         * ادامه اسکن بعد از بستن پنجره
+         */
+        function resumeScanning(lastCode) {
+            scanState.paused = false;
+            scanState.ignoreValue = lastCode || '';
+            scanState.ignoreUntil = Date.now() + 1500;
+            setScannerHint('بارکد بعدی را اسکن کنید');
+        }
+
+        /**
+         * هایلایت ردیف ثبت‌شده در جدول
+         */
+        function highlightRow(itemId) {
+            const row = document.querySelector(`#inventoryTable tbody tr[data-id="${itemId}"]`);
+            if (!row) return;
+
+            row.classList.add('row-flash');
+            setTimeout(() => row.classList.remove('row-flash'), 1900);
+        }
+
+        /**
+         * وضعیت چراغ دوربین
+         */
+        function updateTorchAvailability() {
+            const torchBtn = document.getElementById('torchBtn');
+            let supported = false;
+
+            if (scanState.zxingControls && typeof scanState.zxingControls.switchTorch === 'function') {
+                supported = true;
+            }
+
+            const track = scanState.stream && scanState.stream.getVideoTracks()[0];
+            if (track && typeof track.getCapabilities === 'function') {
+                const capabilities = track.getCapabilities();
+                if (capabilities && capabilities.torch) supported = true;
+            }
+
+            scanState.torchSupported = supported;
+            torchBtn.hidden = !supported;
+        }
+
+        /**
+         * روشن/خاموش کردن چراغ دوربین
+         */
+        async function toggleTorch() {
+            if (!scanState.torchSupported) return;
+
+            const nextState = !scanState.torchOn;
+
+            try {
+                if (scanState.zxingControls && typeof scanState.zxingControls.switchTorch === 'function') {
+                    await scanState.zxingControls.switchTorch(nextState);
+                } else {
+                    const track = scanState.stream && scanState.stream.getVideoTracks()[0];
+                    if (!track) return;
+                    await track.applyConstraints({ advanced: [{ torch: nextState }] });
+                }
+
+                scanState.torchOn = nextState;
+                document.getElementById('torchBtn').classList.toggle('on', nextState);
+            } catch (error) {
+                showMessage('امکان تغییر وضعیت چراغ دوربین وجود ندارد', 'error');
+            }
+        }
+
+        /**
+         * پیام خطای دوربین
+         */
+        function handleCameraError(error) {
+            stopScanning();
+
+            const name = error && error.name ? error.name : '';
+            let text = 'امکان روشن کردن دوربین وجود ندارد';
+
+            if (name === 'NotAllowedError' || name === 'SecurityError') {
+                text = 'دسترسی به دوربین داده نشد. از تنظیمات مرورگر، دسترسی دوربین را برای این سایت فعال کنید';
+            } else if (name === 'NotFoundError') {
+                text = 'دوربینی روی این دستگاه پیدا نشد';
+            } else if (name === 'NotReadableError' || name === 'AbortError') {
+                text = 'دوربین در حال استفاده توسط برنامه دیگری است. آن را ببندید و دوباره تلاش کنید';
+            } else if (name === 'ScannerUnsupported') {
+                text = 'مرورگر شما از اسکن بارکد پشتیبانی نمی‌کند. لطفاً از Chrome استفاده کنید';
+            } else if (!window.isSecureContext) {
+                text = 'برای استفاده از دوربین، برنامه باید با HTTPS یا localhost باز شود';
+            }
+
+            setScannerHint(text);
+            showMessage(text, 'error');
+        }
+
+        /**
+         * جلوه‌های اسکن
+         */
+        function flashScanner() {
+            const flash = document.getElementById('scannerFlash');
+            flash.classList.remove('on');
+            void flash.offsetWidth;
+            flash.classList.add('on');
+            setTimeout(() => flash.classList.remove('on'), 400);
+        }
+
+        function vibrate() {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(60); } catch (error) { /* نادیده */ }
+            }
+        }
+
+        function primeAudio() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                scanAudioContext = scanAudioContext || new AudioContextClass();
+                if (scanAudioContext.state === 'suspended') scanAudioContext.resume();
+            } catch (error) {
+                // صدا اختیاری است
+            }
+        }
+
+        function playBeep() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+
+                scanAudioContext = scanAudioContext || new AudioContextClass();
+                if (scanAudioContext.state === 'suspended') scanAudioContext.resume();
+                const now = scanAudioContext.currentTime;
+                const oscillator = scanAudioContext.createOscillator();
+                const gain = scanAudioContext.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, now);
+                oscillator.frequency.setValueAtTime(1180, now + 0.08);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+                oscillator.connect(gain).connect(scanAudioContext.destination);
+                oscillator.start(now);
+                oscillator.stop(now + 0.18);
+            } catch (error) {
+                // صدا اختیاری است
+            }
+        }
+
+        function setScannerHint(text) {
+            const hint = document.getElementById('scannerHint');
+            if (hint) hint.textContent = text;
+        }
+
+        function showScanError(text, input) {
+            const errorDiv = document.getElementById('scanFieldError');
+            errorDiv.textContent = text;
+            errorDiv.hidden = false;
+
+            if (input) {
+                input.classList.add('invalid');
+                input.focus();
+            }
+        }
+
+        function clearScanError() {
+            const errorDiv = document.getElementById('scanFieldError');
+            errorDiv.hidden = true;
+            errorDiv.textContent = '';
+            document.getElementById('scanQty').classList.remove('invalid');
+            document.getElementById('scanPrice').classList.remove('invalid');
+        }
+
+        /**
+         * دکمه نصب روی گوشی (فقط وقتی مرورگر پیشنهاد نصب می‌دهد)
+         */
+        function setupInstallPrompt() {
+            const installBtn = document.getElementById('installBtn');
+            let deferredPrompt = null;
+
+            window.addEventListener('beforeinstallprompt', event => {
+                event.preventDefault();
+                deferredPrompt = event;
+                installBtn.hidden = false;
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+
+                deferredPrompt.prompt();
+                try { await deferredPrompt.userChoice; } catch (error) { /* نادیده */ }
+
+                deferredPrompt = null;
+                installBtn.hidden = true;
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPrompt = null;
+                installBtn.hidden = true;
+            });
+        }
+
+        /**
+         * ثبت Service Worker برای اجرای آفلاین و نصب روی اندروید
+         */
+        function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(error => {
+                    console.warn('ثبت Service Worker ناموفق بود:', error);
+                });
+            });
+        }
+
         // ==============================
         // راه اندازی برنامه پس از بارگذاری DOM
         // ==============================
