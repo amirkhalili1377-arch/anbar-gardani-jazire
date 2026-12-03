@@ -1,5 +1,5 @@
 /* Service Worker — اجرای آفلاین و نصب روی اندروید */
-const CACHE_NAME = 'jazire-inventory-v2-9';
+const CACHE_NAME = 'jazire-inventory-v3-0';
 const CACHE_PREFIX = 'jazire-inventory-';
 
 const APP_SHELL = [

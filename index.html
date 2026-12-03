@@ -2128,7 +2128,7 @@
         </div>
         
         <div class="footer">
-            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۹ | بهبود نمایش صفحه‌بندی
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۳.۰ | بهبود فوکوس دوربین
         </div>
     </main>
 
@@ -3308,7 +3308,7 @@
 
                     updateTorchAvailability();
                     scanState.nativeTimer = setInterval(scanNativeFrame, 250);
-                    setScannerHint('بارکد را داخل کادر قرار دهید');
+                    setScannerHint('بارکد را داخل کادر بگیرید؛ گوشی را ثابت نگه دارید و برای فوکوس بهتر کمی دور یا نزدیک کنید.');
                     return;
                 } catch (error) {
                     if (error && ['NotAllowedError', 'SecurityError', 'NotFoundError', 'NotReadableError'].includes(error.name)) {
@@ -3353,20 +3353,39 @@
 
         async function acquireCameraStream() {
             const attempts = [
-                { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+                { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, focusMode: { ideal: 'continuous' } } },
+                { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: { ideal: 'continuous' } } },
                 { audio: false, video: { facingMode: { ideal: 'environment' } } },
                 { audio: false, video: true }
             ];
             let lastError;
             for (const constraints of attempts) {
                 try {
-                    return await navigator.mediaDevices.getUserMedia(constraints);
+                    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    await requestContinuousFocus(stream);
+                    return stream;
                 } catch (error) {
                     lastError = error;
                     if (['NotAllowedError', 'SecurityError', 'NotReadableError'].includes(error.name)) throw error;
                 }
             }
             throw lastError || new Error('No camera stream available');
+        }
+
+        async function requestContinuousFocus(stream) {
+            const track = stream && stream.getVideoTracks()[0];
+            if (!track || typeof track.applyConstraints !== 'function') return;
+
+            try {
+                const capabilities = typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
+                const focusModes = capabilities && capabilities.focusMode;
+                if (!focusModes || focusModes.includes('continuous')) {
+                    await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+                }
+            } catch (error) {
+                // بسیاری از مرورگرها تنظیم فوکوس را پشتیبانی نمی‌کنند؛ اسکن با تنظیم خودکار دوربین ادامه می‌یابد.
+                console.info('تنظیم فوکوس پیوسته در این دوربین پشتیبانی نمی‌شود.');
+            }
         }
 
         /**
@@ -3414,7 +3433,7 @@
                 return;
             }
             updateTorchAvailability();
-            setScannerHint('بارکد را داخل کادر قرار دهید');
+            setScannerHint('بارکد را داخل کادر بگیرید؛ گوشی را ثابت نگه دارید و برای فوکوس بهتر کمی دور یا نزدیک کنید.');
         }
 
         /**
@@ -3827,7 +3846,7 @@
             if (!('serviceWorker' in navigator)) return;
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
 
-            const releaseKey = 'jazire-sw-reloaded-v2-9';
+            const releaseKey = 'jazire-sw-reloaded-v3-0';
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (sessionStorage.getItem(releaseKey)) return;
                 sessionStorage.setItem(releaseKey, '1');
