@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="نشان گل فروشگاه جزیره">
+  <g fill="#FFB914">
+    <ellipse cx="32" cy="12" rx="4.7" ry="11"/>
+    <ellipse cx="32" cy="12" rx="4.7" ry="11" transform="rotate(45 32 32)"/>
+    <ellipse cx="32" cy="12" rx="4.7" ry="11" transform="rotate(90 32 32)"/>
+    <ellipse cx="32" cy="12" rx="4.7" ry="11" transform="rotate(135 32 32)"/>
+    <ellipse cx="32" cy="12" rx="4.7" ry="11" transform="rotate(180 32 32)"/>
+    <ellipse cx="32" cy="12" rx="4.7" ry="11" transform="rotate(225 32 32)"/>
+    <ellipse cx="32" cy="12" rx="4.7" ry="11" transform="rotate(270 32 32)"/>
+    <ellipse cx="32" cy="12" rx="4.7" ry="11" transform="rotate(315 32 32)"/>
+  </g>
+  <circle cx="32" cy="32" r="7" fill="#078FC9"/>
+</svg>

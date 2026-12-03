@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#147d64">
+    <meta name="theme-color" content="#078fc9">
     <meta name="description" content="سیستم ساده و سریع انبارگردانی فروشگاه جزیره با اسکن بارکد و پشتیبان‌گیری.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,12 +15,20 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <script src="vendor/xlsx.full.min.js"></script>
     <style>
+        @font-face {
+            font-family: 'Yekan';
+            src: url('assets/fonts/Yekan.woff2') format('woff2');
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+        }
+
         /* === استایل های پایه === */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Yekan', Tahoma, sans-serif;
         }
         
         body {
@@ -1104,18 +1112,20 @@
 
         /* === بازطراحی رابط: ساده، راست‌چین و سازگار با موبایل === */
         :root {
-            --page: #f3f6f7;
+            --page: #f2f8fb;
             --surface: #ffffff;
-            --surface-soft: #f7faf9;
-            --ink: #172a35;
-            --muted: #647580;
-            --line: #e1e9e9;
-            --brand: #147d64;
-            --brand-hover: #0e6853;
-            --brand-soft: #e8f4f0;
+            --surface-soft: #f3f9fc;
+            --ink: #172b38;
+            --muted: #586f7d;
+            --line: #dce8ee;
+            --brand: #078fc9;
+            --brand-hover: #0679ad;
+            --brand-soft: #e7f4fa;
+            --brand-yellow: #ffb914;
+            --brand-yellow-soft: #fff5d8;
             --danger: #b94d4d;
             --danger-soft: #fff3f1;
-            --focus: rgba(20, 125, 100, 0.18);
+            --focus: rgba(7, 143, 201, 0.2);
         }
 
         html {
@@ -1162,8 +1172,14 @@
             height: 48px;
             border-radius: 15px;
             background: var(--brand);
-            box-shadow: 0 5px 12px rgba(20, 125, 100, 0.18);
-            font-size: 22px;
+            box-shadow: 0 5px 12px rgba(7, 143, 201, 0.2);
+            padding: 7px;
+        }
+
+        .logo-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
         }
 
         .brand-copy h1 {
@@ -1270,7 +1286,7 @@
             padding: 14px 20px;
             border-radius: 14px;
             background: var(--brand);
-            box-shadow: 0 6px 16px rgba(20, 125, 100, 0.16);
+            box-shadow: 0 6px 16px rgba(7, 143, 201, 0.18);
             font-size: 17px;
         }
 
@@ -1470,8 +1486,8 @@
             min-width: 34px;
             padding: 4px 9px;
             border-radius: 9px;
-            background: var(--brand-soft);
-            color: var(--brand);
+            background: var(--brand-yellow-soft);
+            color: #684800;
             font-size: 14px;
             font-weight: 700;
         }
@@ -1548,9 +1564,22 @@
 
         .page-info {
             padding: 6px 10px;
-            background: var(--brand-soft);
-            color: #0d604d;
+            background: var(--brand-yellow-soft);
+            color: #684800;
             font-size: 12px;
+        }
+
+        .scanner-corner {
+            border-color: var(--brand-yellow);
+        }
+
+        .scanner-line {
+            background: linear-gradient(90deg, rgba(255, 185, 20, 0) 0%, var(--brand-yellow) 20%, var(--brand-yellow) 80%, rgba(255, 185, 20, 0) 100%);
+            box-shadow: 0 0 12px rgba(255, 185, 20, 0.8);
+        }
+
+        .scanner-session b {
+            color: var(--brand-yellow);
         }
 
         .footer {
@@ -1965,7 +1994,9 @@
     <main class="container">
         <header class="app-header">
             <div class="logo">
-                <div class="logo-icon">ج</div>
+                <div class="logo-icon">
+                    <img src="brand-flower.svg" alt="" aria-hidden="true">
+                </div>
                 <div class="brand-copy">
                     <h1>فروشگاه جزیره</h1>
                     <p class="description">سیستم انبارگردانی و ثبت موجودی</p>
@@ -2089,7 +2120,7 @@
         </div>
         
         <div class="footer">
-            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۶ | بازطراحی موبایل، اسکنر و بازیابی
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۷ | نشان و رنگ سازمانی، فونت یکان
         </div>
     </main>
 
@@ -3777,7 +3808,7 @@
             if (!('serviceWorker' in navigator)) return;
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
 
-            const releaseKey = 'jazire-sw-reloaded-v2-6';
+            const releaseKey = 'jazire-sw-reloaded-v2-7';
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (sessionStorage.getItem(releaseKey)) return;
                 sessionStorage.setItem(releaseKey, '1');
