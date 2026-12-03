@@ -703,6 +703,12 @@
             box-shadow: none;
         }
 
+        .scanner-bottom .retry-btn {
+            background: #27ae60;
+            border-color: #27ae60;
+            margin-left: 8px;
+        }
+
         .scanner-flash {
             position: absolute;
             inset: 0;
@@ -973,6 +979,91 @@
             overflow: hidden;
         }
 
+        .camera-permission-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 16px;
+            margin: 0 0 16px;
+            background: #edf7ff;
+            border: 1px solid #cfe7f7;
+            border-radius: 12px;
+        }
+
+        .camera-permission-card p {
+            color: #526574;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .camera-permission-card button {
+            flex: 0 0 auto;
+            background: #246fa5;
+        }
+
+        .storage-panel {
+            margin: 18px 0;
+            padding: 16px;
+            background: #f7f9fa;
+            border: 1px solid #e3e8eb;
+            border-radius: 12px;
+        }
+
+        .storage-panel h2 {
+            font-size: 17px;
+            margin: 0 0 8px;
+        }
+
+        .storage-panel p {
+            color: #68777f;
+            font-size: 13px;
+        }
+
+        .storage-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .storage-actions button {
+            padding: 9px 13px;
+            font-size: 13px;
+        }
+
+        .backup-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .backup-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid #e3e8eb;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 12px;
+        }
+
+        .backup-item button {
+            padding: 6px 9px;
+            font-size: 12px;
+            background: #27ae60;
+            flex: 0 0 auto;
+        }
+
+        .backup-empty {
+            padding: 8px;
+            color: #7f8c8d;
+            text-align: center;
+            font-size: 12px;
+        }
+
         .no-camera-note {
             color: #7f8c8d;
             font-size: 12px;
@@ -989,6 +1080,24 @@
             .field-row {
                 flex-direction: column;
                 gap: 0;
+            }
+
+            .camera-permission-card {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .camera-permission-card button {
+                width: 100%;
+            }
+
+            .backup-item {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .backup-item span {
+                overflow-wrap: anywhere;
             }
         }
     </style>
@@ -1025,6 +1134,11 @@
             <small>(حالت اسکن)</small>
         </button>
 
+        <div class="camera-permission-card">
+            <p id="cameraPermissionText">برای استفاده از اسکنر، دسترسی دوربین را تأیید کنید. مرورگر فقط پس از لمس دکمه اجازه را می‌پرسد.</p>
+            <button id="cameraPermissionBtn" type="button">اجازه دوربین / تست دوربین</button>
+        </div>
+
         <div class="input-section">
             <div class="input-group">
                 <label for="barcode">بارکد کالا <span style="color: red;">*</span></label>
@@ -1058,6 +1172,20 @@
         </div>
         
         <div id="message"></div>
+
+        <section class="storage-panel" aria-labelledby="storageTitle">
+            <h2 id="storageTitle">مدیریت حافظه و بازیابی</h2>
+            <p id="storageStatus">پشتیبان خودکارِ نسخه‌های قبلی این فهرست در همین دستگاه نگهداری می‌شود.</p>
+            <div class="storage-actions">
+            <button id="backupNowBtn" type="button">ذخیره نقطه بازیابی</button>
+            <button id="downloadBackupBtn" type="button">دریافت پشتیبان JSON</button>
+            <button id="importBackupBtn" type="button">بازیابی از فایل</button>
+            <button id="refreshStorageBtn" type="button">بررسی حافظه</button>
+            <button id="clearBackupsBtn" type="button" class="delete-btn">حذف همه نسخه‌های بازیابی</button>
+                <input id="backupFileInput" type="file" accept=".json,application/json" hidden>
+            </div>
+            <div id="backupList" class="backup-list" aria-live="polite"></div>
+        </section>
         
         <div class="summary">
             <div>
@@ -1103,7 +1231,7 @@
         </div>
         
         <div class="footer">
-            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۴ | دارای اسکنر بارکد و قابل نصب روی اندروید
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۵ | اسکنر سازگارتر، بازیابی و پشتیبان
         </div>
     </div>
 
@@ -1129,6 +1257,7 @@
         <div class="scanner-hint" id="scannerHint">دوربین در حال آماده‌سازی…</div>
         <div class="scanner-session">این نشست: <b id="scanSessionCount">0</b> کالا</div>
         <div class="scanner-bottom">
+            <button id="scannerRetryBtn" class="text-btn retry-btn" type="button" hidden>تلاش دوباره</button>
             <button id="scannerManualBtn" class="text-btn" type="button">ورود دستی بارکد</button>
         </div>
     </div>
@@ -1190,6 +1319,11 @@
         let inventoryItems = [];
         let itemCounter = 1;
         let editingItemId = null;
+        const BACKUPS_KEY = 'inventoryBackupsV1';
+        const MAX_BACKUPS = 8;
+        const MAX_BACKUP_BYTES = 900 * 1024;
+        let inventoryBackups = [];
+        let storageRefreshTimer = null;
 
         // حافظه قیمت و تعداد هر بارکد (برای پیشنهاد خودکار در اسکن بعدی)
         const BARCODE_META_KEY = 'barcodeMeta';
@@ -1211,12 +1345,16 @@
             
             // آماده سازی اسکنر و قابلیت نصب روی اندروید
             setupScanner();
+            setupBackupManager();
             setupInstallPrompt();
             registerServiceWorker();
             
             // بارگذاری داده ها در صفحه
             updateSummary();
             loadInventoryData();
+            renderBackupList();
+            refreshStorageStatus();
+            offerCameraPermission();
             
             // تمرکز روی فیلد بارکد فقط در دسکتاپ (در موبایل کیبورد باز نشود)
             if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
@@ -1274,6 +1412,7 @@
             const savedItems = localStorage.getItem('inventoryItems');
             const savedCounter = localStorage.getItem('itemCounter');
             const savedMeta = localStorage.getItem(BARCODE_META_KEY);
+            const savedBackups = localStorage.getItem(BACKUPS_KEY);
             
             if (savedItems) {
                 try {
@@ -1294,14 +1433,49 @@
                     barcodeMeta = {};
                 }
             }
+
+            if (savedBackups) {
+                try {
+                    const parsed = JSON.parse(savedBackups);
+                    inventoryBackups = Array.isArray(parsed) ? parsed.filter(entry => entry && Array.isArray(entry.items)) : [];
+                } catch (error) {
+                    inventoryBackups = [];
+                }
+            }
+
+            if (!savedItems && inventoryBackups.length > 0) {
+                setTimeout(() => showMessage('فهرست اصلی پیدا نشد، اما نسخه‌های پشتیبان موجودند. از بخش «مدیریت حافظه و بازیابی» آن را برگردانید.', 'error'), 300);
+            }
         }
         
         /**
          * ذخیره داده ها در localStorage
          */
         function saveToLocalStorage() {
-            localStorage.setItem('inventoryItems', JSON.stringify(inventoryItems));
-            localStorage.setItem('itemCounter', itemCounter.toString());
+            const previousRaw = localStorage.getItem('inventoryItems');
+            const nextRaw = JSON.stringify(inventoryItems);
+
+            if (previousRaw && previousRaw !== nextRaw) {
+                try {
+                    const previousItems = JSON.parse(previousRaw);
+                    if (Array.isArray(previousItems) && previousItems.length > 0) {
+                        createInventoryBackup(previousItems, 'پشتیبان خودکار پیش از تغییر فهرست', parseInt(localStorage.getItem('itemCounter') || '1', 10));
+                    }
+                } catch (error) {
+                    // داده خراب را به‌عنوان پشتیبان ثبت نمی‌کنیم
+                }
+            }
+
+            try {
+                localStorage.setItem('inventoryItems', nextRaw);
+                localStorage.setItem('itemCounter', itemCounter.toString());
+            } catch (error) {
+                showMessage('حافظه مرورگر پر است؛ پشتیبان‌های قدیمی را حذف یا فایل پشتیبان بگیرید.', 'error');
+                throw error;
+            }
+
+            renderBackupList();
+            scheduleStorageStatus();
         }
         
         /**
@@ -1463,17 +1637,23 @@
             // قالب‌بندی قیمت به صورت عددی با جداکننده هزارگان
             const formattedPrice = item.price ? item.price.toLocaleString('fa-IR') : '---';
             
-            row.innerHTML = `
-                <td>${item.id}</td>
-                <td>${item.barcode}</td>
-                <td>${item.quantity}</td>
-                <td>${formattedPrice}</td>
-                <td>${item.timestamp}</td>
-                <td>
-                    <button class="edit-btn" data-id="${item.id}">ویرایش</button>
-                    <button class="delete-btn" data-id="${item.id}">حذف</button>
-                </td>
-            `;
+            [item.id, item.barcode, item.quantity, formattedPrice, item.timestamp].forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = String(value == null ? '' : value);
+                row.appendChild(cell);
+            });
+
+            const actions = document.createElement('td');
+            const editButton = document.createElement('button');
+            editButton.className = 'edit-btn';
+            editButton.dataset.id = item.id;
+            editButton.textContent = 'ویرایش';
+            const deleteButton = document.createElement('button');
+            deleteButton.className = 'delete-btn';
+            deleteButton.dataset.id = item.id;
+            deleteButton.textContent = 'حذف';
+            actions.append(editButton, deleteButton);
+            row.appendChild(actions);
             
             tableBody.appendChild(row);
             
@@ -1514,7 +1694,10 @@
          * پاک کردن تمام لیست
          */
         function clearInventory() {
-            if (confirm('آیا از پاک کردن تمام لیست اطمینان دارید؟ این عمل غیرقابل بازگشت است.')) {
+            if (confirm('تمام ردیف‌های فهرست پاک شوند؟ پیش از پاک‌کردن، یک نسخه بازیابی خودکار ذخیره می‌شود.')) {
+                if (inventoryItems.length > 0) {
+                    createInventoryBackup(inventoryItems, 'پشتیبان خودکار پیش از پاک‌کردن کامل فهرست', itemCounter);
+                }
                 inventoryItems = [];
                 itemCounter = 1;
                 currentPage = 1;
@@ -1526,7 +1709,7 @@
                 // بازنشانی دکمه به حالت افزودن
                 document.getElementById('addBtn').innerHTML = '<span class="icon">+</span> افزودن به لیست';
                 
-                showMessage('همه آیتم‌ها پاک شدند', 'success');
+            showMessage(inventoryBackups.length ? 'فهرست پاک شد؛ نسخه قبلی در بخش مدیریت حافظه قابل بازیابی است' : 'همه آیتم‌ها پاک شدند', 'success');
             }
         }
         
@@ -1647,6 +1830,249 @@
         }
         
         // ==============================
+        // پشتیبان‌گیری و مدیریت حافظه
+        // ==============================
+        function setupBackupManager() {
+            document.getElementById('backupNowBtn').addEventListener('click', () => {
+                if (!inventoryItems.length) {
+                    showMessage('فهرست خالی است؛ چیزی برای پشتیبان‌گیری وجود ندارد', 'error');
+                    return;
+                }
+                createInventoryBackup(inventoryItems, 'پشتیبان دستی', itemCounter);
+                refreshStorageStatus();
+                showMessage('نقطه بازیابی با موفقیت ذخیره شد', 'success');
+            });
+            document.getElementById('downloadBackupBtn').addEventListener('click', downloadBackupFile);
+            document.getElementById('importBackupBtn').addEventListener('click', () => document.getElementById('backupFileInput').click());
+            document.getElementById('backupFileInput').addEventListener('change', importBackupFile);
+            document.getElementById('refreshStorageBtn').addEventListener('click', refreshStorageStatus);
+            document.getElementById('clearBackupsBtn').addEventListener('click', clearBackups);
+        }
+
+        function createInventoryBackup(items, reason, counter) {
+            if (!Array.isArray(items) || items.length === 0) return false;
+            const snapshot = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+                createdAt: new Date().toISOString(),
+                reason: reason || 'پشتیبان',
+                itemCounter: counter || 1,
+                items: JSON.parse(JSON.stringify(items))
+            };
+            if (new Blob([JSON.stringify(snapshot)]).size > MAX_BACKUP_BYTES) {
+                showMessage('این فهرست از سقف پشتیبان خودکار بزرگ‌تر است؛ قبل از تغییر، فایل JSON را دریافت کنید.', 'error');
+                return false;
+            }
+            const latest = inventoryBackups[0];
+            if (latest && JSON.stringify(latest.items) === JSON.stringify(snapshot.items) &&
+                Date.now() - new Date(latest.createdAt).getTime() < 5000) return true;
+
+            inventoryBackups.unshift(snapshot);
+            inventoryBackups = inventoryBackups.slice(0, MAX_BACKUPS);
+            persistBackupsWithinLimit();
+            renderBackupList();
+            return true;
+        }
+
+        function persistBackupsWithinLimit() {
+            try {
+                while (inventoryBackups.length) {
+                    const serialized = JSON.stringify(inventoryBackups);
+                    if (new Blob([serialized]).size <= MAX_BACKUP_BYTES) {
+                        localStorage.setItem(BACKUPS_KEY, serialized);
+                        return;
+                    }
+                    inventoryBackups.pop();
+                }
+                localStorage.setItem(BACKUPS_KEY, '[]');
+            } catch (error) {
+                inventoryBackups = inventoryBackups.slice(0, 2);
+                try {
+                    localStorage.setItem(BACKUPS_KEY, JSON.stringify(inventoryBackups));
+                } catch (secondError) {
+                    showMessage('فضای ذخیره پشتیبان کافی نیست؛ فایل پشتیبان JSON را دریافت کنید.', 'error');
+                }
+            }
+        }
+
+        function renderBackupList() {
+            const list = document.getElementById('backupList');
+            if (!list) return;
+            list.replaceChildren();
+            if (!inventoryBackups.length) {
+                const empty = document.createElement('div');
+                empty.className = 'backup-empty';
+                empty.textContent = 'هنوز نقطه بازیابی ذخیره نشده است.';
+                list.appendChild(empty);
+                return;
+            }
+
+            inventoryBackups.forEach(backup => {
+                const row = document.createElement('div');
+                row.className = 'backup-item';
+                const detail = document.createElement('span');
+                detail.textContent = `${new Date(backup.createdAt).toLocaleString('fa-IR')} — ${backup.items.length.toLocaleString('fa-IR')} ردیف — ${backup.reason}`;
+                const actions = document.createElement('div');
+                actions.style.cssText = 'display:flex;gap:6px;flex:0 0 auto';
+                const restore = document.createElement('button');
+                restore.type = 'button';
+                restore.textContent = 'بازیابی';
+                restore.addEventListener('click', () => restoreBackup(backup.id));
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = 'حذف';
+                remove.style.background = '#e74c3c';
+                remove.addEventListener('click', () => deleteBackup(backup.id));
+                actions.append(restore, remove);
+                row.append(detail, actions);
+                list.appendChild(row);
+            });
+        }
+
+        function restoreBackup(backupId) {
+            const backup = inventoryBackups.find(entry => entry.id === backupId);
+            if (!backup || !Array.isArray(backup.items)) return;
+            if (!confirm(`فهرست فعلی با نسخه پشتیبان ${new Date(backup.createdAt).toLocaleString('fa-IR')} جایگزین شود؟ قبل از جایگزینی، فهرست فعلی نیز پشتیبان می‌شود.`)) return;
+            if (inventoryItems.length) createInventoryBackup(inventoryItems, 'پشتیبان پیش از بازیابی', itemCounter);
+            inventoryItems = JSON.parse(JSON.stringify(backup.items));
+            itemCounter = Math.max(Number(backup.itemCounter) || 1, ...inventoryItems.map(item => (Number(item.id) || 0) + 1));
+            currentPage = 1;
+            saveToLocalStorage();
+            updateSummary();
+            loadInventoryData();
+            showMessage('فهرست از نسخه پشتیبان بازیابی شد', 'success');
+        }
+
+        function deleteBackup(backupId) {
+            inventoryBackups = inventoryBackups.filter(entry => entry.id !== backupId);
+            persistBackupsWithinLimit();
+            renderBackupList();
+            refreshStorageStatus();
+        }
+
+        function clearBackups() {
+            if (!inventoryBackups.length) return;
+            if (!confirm('تمام نسخه‌های بازیابی این دستگاه حذف شوند؟ این کار قابل بازگشت نیست. ابتدا در صورت نیاز فایل پشتیبان JSON بگیرید.')) return;
+            inventoryBackups = [];
+            localStorage.removeItem(BACKUPS_KEY);
+            renderBackupList();
+            refreshStorageStatus();
+        }
+
+        function downloadBackupFile() {
+            const payload = {
+                app: 'anbar-gardani-jazire',
+                schemaVersion: 1,
+                exportedAt: new Date().toISOString(),
+                itemCounter,
+                items: inventoryItems,
+                backups: inventoryBackups
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `backup-anbar-jazire-${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            showMessage('فایل پشتیبان JSON دریافت شد', 'success');
+        }
+
+        async function importBackupFile(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                showMessage('فایل پشتیبان بزرگ‌تر از ۱۰ مگابایت است', 'error');
+                return;
+            }
+            try {
+                const payload = JSON.parse(await file.text());
+                let importedItems = Array.isArray(payload) ? payload : payload.items;
+                if ((!Array.isArray(importedItems) || importedItems.length === 0) &&
+                    payload && Array.isArray(payload.backups) && payload.backups.length) {
+                    importedItems = payload.backups[0].items;
+                }
+                if (!Array.isArray(importedItems) || importedItems.some(item =>
+                    !item || typeof item.barcode !== 'string' || !Number.isFinite(Number(item.quantity)) || Number(item.quantity) <= 0)) {
+                    throw new Error('invalid-backup');
+                }
+                if (!confirm(`فهرست فعلی با ${importedItems.length} ردیف فایل پشتیبان جایگزین شود؟`)) return;
+                if (inventoryItems.length) createInventoryBackup(inventoryItems, 'پشتیبان پیش از واردکردن فایل', itemCounter);
+                inventoryItems = importedItems.map((item, index) => ({
+                    id: Number(item.id) || index + 1,
+                    barcode: toEnglishDigits(item.barcode),
+                    quantity: Number(item.quantity),
+                    price: Number(item.price) || 0,
+                    timestamp: item.timestamp || new Date().toLocaleString('fa-IR')
+                }));
+                if (payload && Array.isArray(payload.backups)) {
+                    inventoryBackups = payload.backups.slice(0, MAX_BACKUPS);
+                    persistBackupsWithinLimit();
+                    renderBackupList();
+                }
+                itemCounter = Math.max(Number(payload.itemCounter) || 1, ...inventoryItems.map(item => item.id + 1));
+                currentPage = 1;
+                saveToLocalStorage();
+                updateSummary();
+                loadInventoryData();
+                showMessage('فهرست از فایل پشتیبان وارد شد', 'success');
+            } catch (error) {
+                showMessage('فایل پشتیبان معتبر نیست یا قابل خواندن نیست', 'error');
+            }
+        }
+
+        async function refreshStorageStatus() {
+            const status = document.getElementById('storageStatus');
+            if (!status) return;
+            const inventoryBytes = new Blob([localStorage.getItem('inventoryItems') || '']).size;
+            const backupBytes = new Blob([localStorage.getItem(BACKUPS_KEY) || '']).size;
+            let quotaText = '';
+            if (navigator.storage && navigator.storage.estimate) {
+                try {
+                    const estimate = await navigator.storage.estimate();
+                    if (estimate.quota) quotaText = ` سهمیه کل سایت: ${formatBytes(estimate.usage || 0)} از ${formatBytes(estimate.quota)}.`;
+                } catch (error) { /* API اختیاری است */ }
+            }
+            status.textContent = `فهرست: ${formatBytes(inventoryBytes)}؛ پشتیبان‌ها: ${inventoryBackups.length} نسخه، ${formatBytes(backupBytes)}.${quotaText} پاک‌کردن داده‌های سایت یا حذف برنامه، پشتیبان‌های محلی را هم حذف می‌کند؛ فایل JSON را جدا نگه دارید.`;
+        }
+
+        function scheduleStorageStatus() {
+            clearTimeout(storageRefreshTimer);
+            storageRefreshTimer = setTimeout(refreshStorageStatus, 500);
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return `${bytes} بایت`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} کیلوبایت`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} مگابایت`;
+        }
+
+        // ==============================
+        // درخواست مجوز دوربین با اقدام کاربر
+        // ==============================
+        function offerCameraPermission() {
+            const text = document.getElementById('cameraPermissionText');
+            const button = document.getElementById('cameraPermissionBtn');
+            button.addEventListener('click', async () => {
+                text.textContent = 'درخواست مجوز دوربین را در پنجره مرورگر تأیید کنید.';
+                await openScanner();
+                if (scanState.active) text.textContent = 'دوربین فعال است. پس از بستن اسکنر می‌توانید دوباره آن را تست کنید.';
+            });
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) {
+                text.textContent = 'دوربین فقط در مرورگر به‌روز و روی HTTPS قابل استفاده است. لینک را در Chrome یا Safari باز کنید، نه مرورگر داخل پیام‌رسان.';
+                return;
+            }
+            if (navigator.permissions && navigator.permissions.query) {
+                navigator.permissions.query({ name: 'camera' }).then(permission => {
+                    text.textContent = permission.state === 'granted'
+                        ? 'مجوز دوربین قبلاً داده شده است. برای تست دوربین، دکمه را بزنید.'
+                        : permission.state === 'denied'
+                            ? 'مجوز دوربین مسدود است. آن را از تنظیمات سایت در مرورگر گوشی فعال کنید.'
+                            : 'برای استفاده از اسکنر، دکمه را بزنید و درخواست مجوز دوربین مرورگر را تأیید کنید.';
+                }).catch(() => {});
+            }
+        }
+
+        // ==============================
         // اسکنر بارکد با دوربین (حالت اسکن)
         // ==============================
         const SCAN_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'code_93', 'itf', 'codabar', 'qr_code', 'data_matrix', 'pdf417', 'aztec'];
@@ -1657,6 +2083,7 @@
             stream: null,
             detector: null,
             nativeTimer: null,
+            nativeBusy: false,
             zxingReader: null,
             zxingControls: null,
             torchOn: false,
@@ -1724,6 +2151,7 @@
         function setupScanner() {
             document.getElementById('scanBtn').addEventListener('click', openScanner);
             document.getElementById('scannerClose').addEventListener('click', closeScanner);
+            document.getElementById('scannerRetryBtn').addEventListener('click', retryScanning);
 
             document.getElementById('scannerManualBtn').addEventListener('click', () => {
                 closeScanner();
@@ -1803,6 +2231,7 @@
 
             scanState.torchOn = false;
             document.getElementById('torchBtn').classList.remove('on');
+            document.getElementById('scannerRetryBtn').hidden = true;
 
             // آماده‌سازی صدا در همان کلیک کاربر (برای صدای بوق)
             primeAudio();
@@ -1815,6 +2244,18 @@
                 } else {
                     stopScanning();
                 }
+            }
+        }
+
+        async function retryScanning() {
+            if (scanState.active) return;
+            scanState.active = true;
+            document.getElementById('scannerRetryBtn').hidden = true;
+            setScannerHint('در حال تلاش دوباره برای بازکردن دوربین…');
+            try {
+                await startScanning();
+            } catch (error) {
+                if (scanState.active) handleCameraError(error);
             }
         }
 
@@ -1851,14 +2292,7 @@
                     if (formats.length === 0) throw new Error('no-supported-formats');
 
                     scanState.detector = new window.BarcodeDetector({ formats: formats });
-                    scanState.stream = await navigator.mediaDevices.getUserMedia({
-                        audio: false,
-                        video: {
-                            facingMode: { ideal: 'environment' },
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 }
-                        }
-                    });
+                    scanState.stream = await acquireCameraStream();
 
                     // اگر کاربر در این فاصله اسکنر را بست، دوربین خاموش شود
                     if (!scanState.active) {
@@ -1888,7 +2322,7 @@
             }
 
             if (window.ZXing) {
-                startZXingScanner(video);
+                await startZXingScanner(video);
                 return;
             }
 
@@ -1901,11 +2335,12 @@
          * خواندن فریم‌های دوربین با BarcodeDetector
          */
         async function scanNativeFrame() {
-            if (!scanState.active || scanState.paused || !scanState.detector || !scanState.stream) return;
+            if (!scanState.active || scanState.paused || scanState.nativeBusy || !scanState.detector || !scanState.stream) return;
 
             const video = document.getElementById('scannerVideo');
             if (!video.videoWidth) return;
 
+            scanState.nativeBusy = true;
             try {
                 const results = await scanState.detector.detect(video);
                 if (results && results.length > 0) {
@@ -1913,13 +2348,33 @@
                 }
             } catch (error) {
                 // خطای موقت در خواندن فریم؛ فریم بعدی امتحان می‌شود
+            } finally {
+                scanState.nativeBusy = false;
             }
+        }
+
+        async function acquireCameraStream() {
+            const attempts = [
+                { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+                { audio: false, video: { facingMode: { ideal: 'environment' } } },
+                { audio: false, video: true }
+            ];
+            let lastError;
+            for (const constraints of attempts) {
+                try {
+                    return await navigator.mediaDevices.getUserMedia(constraints);
+                } catch (error) {
+                    lastError = error;
+                    if (['NotAllowedError', 'SecurityError', 'NotReadableError'].includes(error.name)) throw error;
+                }
+            }
+            throw lastError || new Error('No camera stream available');
         }
 
         /**
          * خواندن بارکد با کتابخانه ZXing (برای مرورگرهای بدون BarcodeDetector)
          */
-        function startZXingScanner(video) {
+        async function startZXingScanner(video) {
             const hints = new Map();
             hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [
                 window.ZXing.BarcodeFormat.EAN_13,
@@ -1931,42 +2386,37 @@
                 window.ZXing.BarcodeFormat.CODE_93,
                 window.ZXing.BarcodeFormat.ITF,
                 window.ZXing.BarcodeFormat.CODABAR,
-                window.ZXing.BarcodeFormat.QR_CODE
+                window.ZXing.BarcodeFormat.QR_CODE,
+                window.ZXing.BarcodeFormat.DATA_MATRIX,
+                window.ZXing.BarcodeFormat.PDF_417,
+                window.ZXing.BarcodeFormat.AZTEC
             ]);
             hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
 
-            const reader = new window.ZXing.BrowserMultiFormatReader(hints, 250);
+            const reader = new window.ZXing.BrowserMultiFormatReader(hints, 350);
             scanState.zxingReader = reader;
 
-            reader.decodeFromConstraints({
-                audio: false,
-                video: {
-                    facingMode: { ideal: 'environment' },
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 }
-                }
-            }, video, (result, error, controls) => {
-                if (controls && controls !== scanState.zxingControls) {
-                    scanState.zxingControls = controls;
-                    updateTorchAvailability();
-                }
+            const stream = await acquireCameraStream();
+            if (!scanState.active) {
+                stream.getTracks().forEach(track => track.stop());
+                return;
+            }
 
+            scanState.stream = stream;
+            video.srcObject = stream;
+            video.setAttribute('playsinline', 'true');
+            video.muted = true;
+            await reader.decodeFromStream(stream, video, (result, error) => {
                 if (result && !scanState.paused) {
                     handleDetectedBarcode(result.getText(), result.getBarcodeFormat());
                 }
-            }).then(() => {
-                if (!scanState.active) {
-                    try { reader.reset(); } catch (error) { /* نادیده */ }
-                    return;
-                }
-                setScannerHint('بارکد را داخل کادر قرار دهید');
-            }).catch(error => {
-                if (scanState.active) {
-                    handleCameraError(error);
-                } else {
-                    stopScanning();
-                }
             });
+            if (!scanState.active) {
+                stopScanning();
+                return;
+            }
+            updateTorchAvailability();
+            setScannerHint('بارکد را داخل کادر قرار دهید');
         }
 
         /**
@@ -2241,6 +2691,7 @@
          */
         function handleCameraError(error) {
             stopScanning();
+            scanState.active = false;
 
             const name = error && error.name ? error.name : '';
             let text = 'امکان روشن کردن دوربین وجود ندارد';
@@ -2258,6 +2709,8 @@
             }
 
             setScannerHint(text);
+            document.getElementById('scannerRetryBtn').hidden = false;
+            document.getElementById('cameraPermissionText').textContent = text;
             showMessage(text, 'error');
         }
 
@@ -2376,8 +2829,20 @@
             if (!('serviceWorker' in navigator)) return;
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
 
+            const releaseKey = 'jazire-sw-reloaded-v2-5';
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (sessionStorage.getItem(releaseKey)) return;
+                sessionStorage.setItem(releaseKey, '1');
+                location.reload();
+            });
+
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(error => {
+                navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(registration => {
+                    registration.update().catch(() => {});
+                    document.addEventListener('visibilitychange', () => {
+                        if (!document.hidden) registration.update().catch(() => {});
+                    });
+                }).catch(error => {
                     console.warn('ثبت Service Worker ناموفق بود:', error);
                 });
             });
