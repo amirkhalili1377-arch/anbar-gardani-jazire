@@ -10,7 +10,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#2c3e50",
-  "theme_color": "#3498db",
+  "theme_color": "#147d64",
   "categories": ["business", "productivity", "utilities"],
   "icons": [
     {
