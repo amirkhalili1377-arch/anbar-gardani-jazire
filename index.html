@@ -1563,10 +1563,17 @@
         }
 
         .page-info {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
             padding: 6px 10px;
             background: var(--brand-yellow-soft);
             color: #684800;
             font-size: 12px;
+            white-space: nowrap;
+            direction: rtl;
         }
 
         .scanner-corner {
@@ -1866,6 +1873,7 @@
 
             .pagination {
                 flex-direction: row;
+                flex-wrap: nowrap;
                 justify-content: center;
                 gap: 5px;
             }
@@ -2120,7 +2128,7 @@
         </div>
         
         <div class="footer">
-            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۸ | نام دلخواه برای خروجی Excel
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۹ | بهبود نمایش صفحه‌بندی
         </div>
     </main>
 
@@ -3819,7 +3827,7 @@
             if (!('serviceWorker' in navigator)) return;
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
 
-            const releaseKey = 'jazire-sw-reloaded-v2-8';
+            const releaseKey = 'jazire-sw-reloaded-v2-9';
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (sessionStorage.getItem(releaseKey)) return;
                 sessionStorage.setItem(releaseKey, '1');
