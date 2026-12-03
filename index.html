@@ -2120,7 +2120,7 @@
         </div>
         
         <div class="footer">
-            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۷ | نشان و رنگ سازمانی، فونت یکان
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۲.۸ | نام دلخواه برای خروجی Excel
         </div>
     </main>
 
@@ -2720,6 +2720,17 @@
                 return;
             }
             
+            const defaultName = `انبارگردانی_فروشگاه_جزیره_${new Date().toLocaleDateString('fa-IR')}`;
+            const requestedName = window.prompt('نام فایل خروجی Excel را وارد کنید:', defaultName);
+            if (requestedName === null) return;
+            const safeName = requestedName.trim()
+                .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
+                .replace(/[. ]+$/g, '');
+            if (!safeName) {
+                showMessage('لطفاً یک نام معتبر برای فایل وارد کنید', 'error');
+                return;
+            }
+
             try {
                 // ایجاد یک workbook جدید
                 const wb = XLSX.utils.book_new();
@@ -2737,7 +2748,7 @@
                 XLSX.utils.book_append_sheet(wb, ws, 'انبارگردانی');
                 
                 // تولید فایل Excel و دانلود
-                const fileName = `انبارگردانی_فروشگاه_جزیره_${new Date().toLocaleDateString('fa-IR')}.xlsx`;
+                const fileName = `${safeName.replace(/\.xlsx$/i, '')}.xlsx`;
                 XLSX.writeFile(wb, fileName);
                 
                 showMessage('خروجی Excel با موفقیت تولید شد', 'success');
@@ -3808,7 +3819,7 @@
             if (!('serviceWorker' in navigator)) return;
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
 
-            const releaseKey = 'jazire-sw-reloaded-v2-7';
+            const releaseKey = 'jazire-sw-reloaded-v2-8';
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (sessionStorage.getItem(releaseKey)) return;
                 sessionStorage.setItem(releaseKey, '1');
