@@ -586,6 +586,31 @@
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
         }
 
+        .scanner-heading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .scanner-camera-select {
+            max-width: min(46vw, 220px);
+            min-height: 38px;
+            padding: 6px 9px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 9px;
+            background: rgba(0, 0, 0, 0.58);
+            color: #fff;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .scanner-camera-select option {
+            background: #fff;
+            color: #172b38;
+        }
+
         .scanner-icon-btn {
             width: 44px;
             height: 44px;
@@ -1228,6 +1253,10 @@
 
         .header-tool-btn,
         .install-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
             width: auto;
             min-height: 40px;
             padding: 8px 12px;
@@ -2011,6 +2040,10 @@
                 </div>
             </div>
             <div class="header-actions">
+                <a class="header-tool-btn" href="branch1-demo/index.html" aria-label="رفتن به مدیریت شخصی شعبه ۱">
+                    <span aria-hidden="true">☷</span>
+                    <span>مدیریت شعبه ۱</span>
+                </a>
                 <button id="storageOpenBtn" class="header-tool-btn" type="button" aria-label="باز کردن مدیریت حافظه" aria-controls="storageDrawer" aria-expanded="false">
                     <span aria-hidden="true">▤</span>
                     <span>مدیریت حافظه</span>
@@ -2128,7 +2161,7 @@
         </div>
         
         <div class="footer">
-            سیستم انبارگردانی فروشگاه جزیره | نسخه ۳.۰ | بهبود فوکوس دوربین
+            سیستم انبارگردانی فروشگاه جزیره | نسخه ۳.۳ | مدیریت شخصی شعبه
         </div>
     </main>
 
@@ -2164,7 +2197,10 @@
 
         <div class="scanner-topbar">
             <button id="scannerClose" class="scanner-icon-btn" type="button" aria-label="بستن اسکنر">✕</button>
-            <div class="scanner-title">اسکن بارکد</div>
+            <div class="scanner-heading">
+                <div class="scanner-title">اسکن بارکد</div>
+                <select id="scannerCameraSelect" class="scanner-camera-select" aria-label="انتخاب دوربین" hidden></select>
+            </div>
             <button id="torchBtn" class="scanner-icon-btn" type="button" aria-label="چراغ دوربین" hidden>☀</button>
         </div>
 
@@ -2757,7 +2793,15 @@
                 
                 // تولید فایل Excel و دانلود
                 const fileName = `${safeName.replace(/\.xlsx$/i, '')}.xlsx`;
-                XLSX.writeFile(wb, fileName);
+                if (window.NativeScanner && typeof window.NativeScanner.saveFile === 'function') {
+                    window.NativeScanner.saveFile(
+                        fileName,
+                        XLSX.write(wb, { bookType: 'xlsx', type: 'base64' }),
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    );
+                } else {
+                    XLSX.writeFile(wb, fileName);
+                }
                 
                 showMessage('خروجی Excel با موفقیت تولید شد', 'success');
             } catch (error) {
@@ -2966,9 +3010,20 @@
                 backups: inventoryBackups
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const fileName = `backup-anbar-jazire-${new Date().toISOString().slice(0, 10)}.json`;
+            if (window.NativeScanner && typeof window.NativeScanner.saveFile === 'function') {
+                const json = JSON.stringify(payload, null, 2);
+                window.NativeScanner.saveFile(
+                    fileName,
+                    btoa(unescape(encodeURIComponent(json))),
+                    'application/json'
+                );
+                showMessage('محل ذخیرهٔ فایل پشتیبان را انتخاب کنید', 'success');
+                return;
+            }
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `backup-anbar-jazire-${new Date().toISOString().slice(0, 10)}.json`;
+            link.download = fileName;
             link.click();
             setTimeout(() => URL.revokeObjectURL(link.href), 1000);
             showMessage('فایل پشتیبان JSON دریافت شد', 'success');
@@ -3078,6 +3133,7 @@
         const scanState = {
             active: false,
             paused: false,
+            nativeMode: false,
             stream: null,
             detector: null,
             nativeTimer: null,
@@ -3086,6 +3142,7 @@
             zxingControls: null,
             torchOn: false,
             torchSupported: false,
+            cameraDeviceId: '',
             ignoreValue: '',
             ignoreUntil: 0,
             sessionCount: 0,
@@ -3159,6 +3216,9 @@
             });
 
             document.getElementById('torchBtn').addEventListener('click', toggleTorch);
+            document.getElementById('scannerCameraSelect').addEventListener('change', event => {
+                switchScannerCamera(event.target.value);
+            });
 
             document.getElementById('scanSaveBtn').addEventListener('click', () => saveScannedItem('new'));
             document.getElementById('scanMergeBtn').addEventListener('click', () => saveScannedItem('merge'));
@@ -3210,21 +3270,23 @@
          * باز کردن حالت اسکن
          */
         async function openScanner() {
-            if (!window.isSecureContext) {
+            const hasNativeScanner = !!window.NativeScanner;
+            if (!hasNativeScanner && !window.isSecureContext) {
                 showMessage('برای استفاده از دوربین، برنامه باید با HTTPS یا localhost باز شود', 'error');
                 return;
             }
 
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (!hasNativeScanner && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
                 showMessage('مرورگر شما از دوربین پشتیبانی نمی‌کند. لطفاً از Chrome استفاده کنید', 'error');
                 return;
             }
 
             scanState.active = true;
+            scanState.nativeMode = hasNativeScanner;
             scanState.sessionCount = 0;
             document.getElementById('scanSessionCount').textContent = '0';
-            document.getElementById('scannerOverlay').hidden = false;
-            document.getElementById('scannerOverlay').setAttribute('aria-hidden', 'false');
+            document.getElementById('scannerOverlay').hidden = hasNativeScanner;
+            document.getElementById('scannerOverlay').setAttribute('aria-hidden', hasNativeScanner ? 'true' : 'false');
             document.body.classList.add('scanner-open');
 
             scanState.torchOn = false;
@@ -3278,6 +3340,11 @@
         async function startScanning() {
             stopScanning();
             scanState.paused = false;
+            if (scanState.nativeMode && window.NativeScanner) {
+                setScannerHint('دوربین بومی در حال آماده‌سازی…');
+                window.NativeScanner.start();
+                return;
+            }
             setScannerHint('در حال روشن کردن دوربین…');
 
             const video = document.getElementById('scannerVideo');
@@ -3307,6 +3374,7 @@
                     }
 
                     updateTorchAvailability();
+                    populateScannerCameras();
                     scanState.nativeTimer = setInterval(scanNativeFrame, 250);
                     setScannerHint('بارکد را داخل کادر بگیرید؛ گوشی را ثابت نگه دارید و برای فوکوس بهتر کمی دور یا نزدیک کنید.');
                     return;
@@ -3352,11 +3420,13 @@
         }
 
         async function acquireCameraStream() {
+            const cameraConstraint = scanState.cameraDeviceId
+                ? { deviceId: { exact: scanState.cameraDeviceId } }
+                : { facingMode: { ideal: 'environment' } };
             const attempts = [
-                { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, focusMode: { ideal: 'continuous' } } },
-                { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: { ideal: 'continuous' } } },
-                { audio: false, video: { facingMode: { ideal: 'environment' } } },
-                { audio: false, video: true }
+                { audio: false, video: { ...cameraConstraint, width: { ideal: 1920 }, height: { ideal: 1080 }, focusMode: { ideal: 'continuous' } } },
+                { audio: false, video: { ...cameraConstraint, width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: { ideal: 'continuous' } } },
+                { audio: false, video: cameraConstraint }
             ];
             let lastError;
             for (const constraints of attempts) {
@@ -3370,6 +3440,53 @@
                 }
             }
             throw lastError || new Error('No camera stream available');
+        }
+
+        async function populateScannerCameras() {
+            const select = document.getElementById('scannerCameraSelect');
+            if (!select || !navigator.mediaDevices?.enumerateDevices) return;
+
+            try {
+                const devices = (await navigator.mediaDevices.enumerateDevices())
+                    .filter(device => device.kind === 'videoinput');
+                const currentId = scanState.stream?.getVideoTracks()[0]?.getSettings?.().deviceId || scanState.cameraDeviceId;
+                select.replaceChildren();
+
+                devices.forEach((device, index) => {
+                    const option = document.createElement('option');
+                    option.value = device.deviceId;
+                    const label = device.label || `دوربین ${index + 1}`;
+                    option.textContent = label;
+                    if (/ultra.?wide|0[.,]?5x/i.test(label)) {
+                        option.textContent += ' — فوق‌عریض';
+                    } else if (/wide|main|back|rear|پشت/i.test(label)) {
+                        option.textContent += ' — پشت';
+                    } else if (/front|user|جلو|سلفی/i.test(label)) {
+                        option.textContent += ' — جلو';
+                    }
+                    select.appendChild(option);
+                });
+
+                select.hidden = devices.length < 2;
+                if (currentId && devices.some(device => device.deviceId === currentId)) {
+                    select.value = currentId;
+                }
+            } catch (error) {
+                select.hidden = true;
+            }
+        }
+
+        async function switchScannerCamera(deviceId) {
+            if (!scanState.active || !deviceId || deviceId === scanState.cameraDeviceId) return;
+            scanState.cameraDeviceId = deviceId;
+            scanState.paused = false;
+            setScannerHint('در حال تغییر دوربین…');
+
+            try {
+                await startScanning();
+            } catch (error) {
+                if (scanState.active) handleCameraError(error);
+            }
         }
 
         async function requestContinuousFocus(stream) {
@@ -3433,6 +3550,7 @@
                 return;
             }
             updateTorchAvailability();
+            populateScannerCameras();
             setScannerHint('بارکد را داخل کادر بگیرید؛ گوشی را ثابت نگه دارید و برای فوکوس بهتر کمی دور یا نزدیک کنید.');
         }
 
@@ -3440,6 +3558,10 @@
          * خاموش کردن دوربین و توقف پردازش تصویر
          */
         function stopScanning() {
+            if (scanState.nativeMode && window.NativeScanner) {
+                window.NativeScanner.stop();
+            }
+
             if (scanState.nativeTimer) {
                 clearInterval(scanState.nativeTimer);
                 scanState.nativeTimer = null;
@@ -3645,7 +3767,38 @@
             scanState.ignoreValue = lastCode || '';
             scanState.ignoreUntil = Date.now() + 1500;
             setScannerHint('بارکد بعدی را اسکن کنید');
+            if (scanState.active && scanState.nativeMode && window.NativeScanner) {
+                window.NativeScanner.start();
+            }
         }
+
+        window.onNativeBarcode = function (code, format) {
+            if (scanState.active && scanState.nativeMode) handleDetectedBarcode(code, format);
+        };
+
+        window.onNativeScannerCancelled = function () {
+            if (scanState.active && scanState.nativeMode) closeScanner();
+        };
+
+        window.onNativeCameraError = function (message) {
+            if (scanState.nativeMode) {
+                closeScanner();
+                showMessage(message || 'خطا در دوربین بومی', 'error');
+            }
+        };
+
+        window.onNativeUseWebScanner = async function () {
+            if (!scanState.active || !scanState.nativeMode) return;
+            scanState.nativeMode = false;
+            const overlay = document.getElementById('scannerOverlay');
+            overlay.hidden = false;
+            overlay.setAttribute('aria-hidden', 'false');
+            try {
+                await startScanning();
+            } catch (error) {
+                if (scanState.active) handleCameraError(error);
+            }
+        };
 
         /**
          * هایلایت ردیف ثبت‌شده در جدول
@@ -3846,7 +3999,7 @@
             if (!('serviceWorker' in navigator)) return;
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
 
-            const releaseKey = 'jazire-sw-reloaded-v3-0';
+            const releaseKey = 'jazire-sw-reloaded-v3-3';
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (sessionStorage.getItem(releaseKey)) return;
                 sessionStorage.setItem(releaseKey, '1');

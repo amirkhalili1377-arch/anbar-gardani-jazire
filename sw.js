@@ -1,5 +1,5 @@
 /* Service Worker — اجرای آفلاین و نصب روی اندروید */
-const CACHE_NAME = 'jazire-inventory-v3-0';
+const CACHE_NAME = 'jazire-inventory-v3-3';
 const CACHE_PREFIX = 'jazire-inventory-';
 
 const APP_SHELL = [
@@ -13,7 +13,8 @@ const APP_SHELL = [
     './icon-192.png',
     './icon-512.png',
     './icon-maskable-512.png',
-    './apple-touch-icon.png'
+    './apple-touch-icon.png',
+    './branch1-demo/index.html'
 ];
 
 self.addEventListener('install', event => {
@@ -42,16 +43,16 @@ self.addEventListener('fetch', event => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
-    // صفحه اصلی: اول شبکه، بعد کش (تا نسخه جدید همیشه دیده شود)
+    // صفحه‌ها: اول شبکه، بعد کش (هر مسیر در صورت امکان برای آفلاین ذخیره شود)
     if (request.mode === 'navigate') {
         event.respondWith(
             fetch(request)
                 .then(response => {
                     const copy = response.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+                    caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
                     return response;
                 })
-                .catch(() => caches.match('./index.html'))
+                .catch(() => caches.match(request).then(cached => cached || caches.match('./index.html')))
         );
         return;
     }

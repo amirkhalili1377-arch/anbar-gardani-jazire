@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#087fae">
+    <meta name="description" content="نمونهٔ آزمایشی مدیریت کارها و گفتگوهای شعبهٔ یک فروشگاه جزیره">
+    <title>مدیریت شعبه ۱ | فروشگاه جزیره</title>
+    <style>
+        @font-face {
+            font-family: Yekan;
+            src: url("../assets/fonts/Yekan.woff2") format("woff2");
+            font-style: normal;
+            font-weight: 100 900;
+            font-display: swap;
+        }
+
+        :root {
+            color-scheme: light;
+            --page: #f2f7f9;
+            --surface: #fff;
+            --surface-soft: #f6fafb;
+            --ink: #172b38;
+            --muted: #657985;
+            --line: #e0e9ed;
+            --blue: #087fae;
+            --blue-dark: #06678f;
+            --blue-soft: #e6f4f9;
+            --yellow: #ffbf26;
+            --yellow-soft: #fff5d9;
+            --green: #168263;
+            --green-soft: #e6f4ef;
+            --red: #bd4d4d;
+            --red-soft: #fff0ef;
+            --shadow: 0 12px 35px rgba(28, 62, 78, .07);
+            font-family: Yekan, Tahoma, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+            min-height: 100vh;
+            background: var(--page);
+            color: var(--ink);
+            font: 15px/1.65 Yekan, Tahoma, sans-serif;
+        }
+
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+        [hidden] { display: none !important; }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 74px;
+            padding: 10px max(22px, calc((100vw - 1440px) / 2));
+            border-bottom: 1px solid rgba(224, 233, 237, .9);
+            background: rgba(255,255,255,.94);
+            backdrop-filter: blur(14px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 auto;
+            place-items: center;
+            padding: 6px;
+            border-radius: 14px;
+            background: var(--blue);
+        }
+
+        .brand-mark img { width: 100%; height: 100%; }
+        .brand-copy { min-width: 0; }
+        .brand-copy strong { display: block; font-size: 15px; line-height: 1.3; }
+        .brand-copy small { color: var(--muted); font-size: 11px; }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-pill, .user-select {
+            min-height: 38px;
+            padding: 6px 11px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 12px;
+        }
+
+        .demo-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--yellow-soft);
+            border-color: #f3e5b7;
+            color: #70520a;
+            white-space: nowrap;
+        }
+
+        .demo-pill::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d59200;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 238px minmax(0, 1fr);
+            gap: 26px;
+            width: min(100% - 44px, 1360px);
+            margin: 26px auto 50px;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 98px;
+            align-self: start;
+            display: grid;
+            gap: 18px;
+        }
+
+        .nav-card, .branch-card, .panel, .stat-card {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-card { padding: 9px; }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            min-height: 45px;
+            padding: 9px 12px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: #4a606c;
+            text-align: right;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .nav-btn:hover { background: var(--surface-soft); }
+        .nav-btn.active { background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
+        .nav-icon { display: grid; width: 24px; place-items: center; font-size: 17px; }
+        .nav-count { margin-right: auto; color: var(--muted); font-size: 11px; }
+
+        .branch-card { padding: 16px; }
+        .branch-card h2 { margin: 0 0 4px; font-size: 14px; }
+        .branch-card p { margin: 0; color: var(--muted); font-size: 12px; }
+        .branch-meta { display: flex; align-items: center; gap: 7px; margin-top: 13px; color: var(--green); font-size: 11px; }
+        .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #25a67d; }
+
+        main { min-width: 0; }
+        .page-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin: 1px 0 20px;
+        }
+        .page-heading h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); line-height: 1.35; }
+        .page-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+        .heading-actions { display: flex; gap: 8px; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 41px;
+            padding: 9px 14px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: var(--blue);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background .15s ease, transform .15s ease;
+        }
+        .btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+        .btn.secondary { border-color: var(--line); background: #fff; color: #415b68; }
+        .btn.secondary:hover { background: var(--surface-soft); }
+        .btn.yellow { background: var(--yellow); color: #493606; }
+        .btn.yellow:hover { background: #edac11; }
+        .btn.danger { border-color: #f1d8d5; background: var(--red-soft); color: var(--red); }
+        .btn.danger:hover { background: #ffe3e0; }
+        .btn.small { min-height: 33px; padding: 6px 10px; font-size: 11px; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 86px;
+            padding: 15px;
+        }
+        .stat-icon {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 13px;
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+            font-size: 19px;
+        }
+        .stat-card:nth-child(2) .stat-icon { background: var(--yellow-soft); color: #8a640a; }
+        .stat-card:nth-child(3) .stat-icon { background: var(--green-soft); color: var(--green); }
+        .stat-card:nth-child(4) .stat-icon { background: #f1edfc; color: #6951a5; }
+        .stat-value { display: block; font-size: 21px; font-weight: 800; line-height: 1.1; }
+        .stat-label { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+        .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(290px, .85fr); gap: 15px; }
+        .panel { min-width: 0; padding: 18px; }
+        .panel + .panel { margin-top: 15px; }
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .panel-heading h2 { margin: 0; font-size: 15px; }
+        .panel-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+        .text-link { border: 0; background: transparent; color: var(--blue-dark); font-size: 12px; font-weight: 700; }
+
+        .task-list, .feed-list { display: grid; gap: 9px; }
+        .task-item {
+            display: grid;
+            grid-template-columns: 5px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 11px;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+        }
+        .task-accent { width: 4px; height: 36px; border-radius: 4px; background: var(--blue); }
+        .task-accent.high { background: var(--red); }
+        .task-accent.low { background: var(--green); }
+        .task-title { overflow-wrap: anywhere; font-weight: 700; font-size: 13px; }
+        .task-meta { margin-top: 4px; color: var(--muted); font-size: 10px; }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: var(--yellow-soft);
+            color: #79590a;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .status.progress { background: var(--blue-soft); color: var(--blue-dark); }
+        .status.done { background: var(--green-soft); color: var(--green); }
+        .status.open { background: var(--yellow-soft); color: #79590a; }
+
+        .feed-item { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 10px; }
+        .avatar {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border-radius: 50%;
+            background: #e9f4f7;
+            color: var(--blue-dark);
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .feed-body { min-width: 0; padding-bottom: 11px; border-bottom: 1px solid #eef2f4; }
+        .feed-item:last-child .feed-body { border: 0; padding-bottom: 0; }
+        .feed-name { font-size: 12px; font-weight: 800; }
+        .feed-time { margin-right: 7px; color: #81919a; font-size: 10px; font-weight: 400; }
+        .feed-text { margin-top: 3px; color: #435b67; font-size: 12px; overflow-wrap: anywhere; }
+        .feed-attachment { margin-top: 7px; color: var(--blue-dark); font-size: 11px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; }
+        .field { display: grid; gap: 6px; min-width: 0; }
+        .field.full { grid-column: 1 / -1; }
+        .field label { color: #405864; font-size: 12px; font-weight: 700; }
+        .field input, .field select, .field textarea, .message-input {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 11px;
+            border: 1px solid #dce6ea;
+            border-radius: 9px;
+            outline: 0;
+            background: #fff;
+            color: var(--ink);
+            font-size: 13px;
+        }
+        .field textarea { min-height: 88px; resize: vertical; }
+        .field input:focus, .field select:focus, .field textarea:focus, .message-input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(8,127,174,.12);
+        }
+        .form-actions { display: flex; justify-content: flex-start; gap: 8px; margin-top: 14px; }
+
+        .task-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+        .filter-btn { min-height: 33px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #506571; font-size: 11px; }
+        .filter-btn.active { border-color: #a7d7e8; background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
+        .task-full-list { display: grid; gap: 9px; }
+        .task-full-list .task-item { grid-template-columns: 5px minmax(0,1fr) auto; }
+        .task-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+        .task-controls select { max-width: 135px; min-height: 32px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font-size: 10px; }
+
+        .chat-shell { display: flex; flex-direction: column; min-height: min(66vh, 650px); }
+        .chat-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+        .chat-topline strong { font-size: 14px; }
+        .chat-topline small { display: block; color: var(--muted); font-size: 11px; }
+        .chat-messages { display: flex; flex: 1; flex-direction: column; gap: 11px; min-height: 220px; max-height: 56vh; padding: 16px 3px; overflow-y: auto; }
+        .chat-row { display: flex; flex-direction: column; align-items: flex-start; max-width: min(82%, 570px); }
+        .chat-row.mine { align-items: flex-end; align-self: flex-end; }
+        .chat-author { margin: 0 8px 3px; color: var(--muted); font-size: 10px; }
+        .chat-bubble { width: fit-content; max-width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 13px 13px 13px 4px; background: #f7fafb; overflow-wrap: anywhere; font-size: 13px; }
+        .chat-row.mine .chat-bubble { border-color: #d5eaf2; border-radius: 13px 13px 4px 13px; background: var(--blue-soft); }
+        .chat-time { margin: 3px 7px 0; color: #87969e; font-size: 9px; }
+        .chat-attachment { display: block; max-width: min(100%, 340px); max-height: 260px; margin-top: 7px; border-radius: 9px; background: #eaf0f2; object-fit: contain; }
+        .chat-attachment.video { width: min(100%, 340px); }
+        .chat-file { display: inline-flex; gap: 6px; margin-top: 7px; padding: 6px 9px; border-radius: 7px; background: rgba(255,255,255,.7); color: var(--blue-dark); font-size: 11px; }
+        .chat-composer { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+        .chat-composer .message-input { min-height: 42px; max-height: 120px; resize: vertical; }
+        .attach-button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--blue-dark); font-size: 18px; cursor: pointer; }
+        .attach-name { grid-column: 1 / -1; color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+
+        .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+        .media-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+        .media-preview { display: grid; aspect-ratio: 4 / 3; place-items: center; overflow: hidden; background: #eaf0f2; color: #617680; }
+        .media-preview img, .media-preview video { width: 100%; height: 100%; object-fit: cover; }
+        .media-info { padding: 9px 10px; }
+        .media-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 700; }
+        .media-meta { margin-top: 3px; color: var(--muted); font-size: 9px; }
+        .media-delete { margin-top: 7px; border: 0; background: transparent; color: var(--red); font-size: 10px; }
+
+        .empty-state { display: grid; min-height: 145px; place-items: center; padding: 18px; border: 1px dashed #d5e2e7; border-radius: 12px; color: var(--muted); text-align: center; font-size: 12px; }
+        .empty-state strong { display: block; margin-bottom: 4px; color: #405965; font-size: 14px; }
+        .privacy-note { margin: 14px 0 0; padding: 11px 12px; border: 1px solid #f0dfab; border-radius: 10px; background: var(--yellow-soft); color: #6d5718; font-size: 11px; }
+        .toast { position: fixed; right: 50%; bottom: 20px; z-index: 50; max-width: calc(100vw - 30px); padding: 10px 15px; transform: translateX(50%); border-radius: 10px; background: #19333f; color: #fff; box-shadow: var(--shadow); font-size: 12px; }
+
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 200px minmax(0,1fr); gap: 16px; width: min(100% - 30px, 900px); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .dashboard-grid > div:last-child { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: start; }
+            .dashboard-grid > div:last-child .panel + .panel { margin-top: 0; }
+            .media-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        }
+
+        @media (max-width: 680px) {
+            .app-header { min-height: 64px; padding: 8px 14px; }
+            .brand-mark { width: 39px; height: 39px; padding: 5px; }
+            .brand-copy strong { font-size: 13px; }
+            .brand-copy small { font-size: 9px; }
+            .header-tools { gap: 6px; }
+            .demo-pill { max-width: 125px; min-height: 34px; padding: 5px 8px; white-space: normal; font-size: 9px; line-height: 1.25; }
+            .user-select { max-width: 122px; min-height: 34px; padding: 5px 6px; font-size: 10px; }
+            .layout { display: flex; flex-direction: column; gap: 12px; width: 100%; margin: 0 auto 30px; }
+            .sidebar { position: sticky; top: 64px; z-index: 15; display: block; }
+            .branch-card { display: none; }
+            .nav-card { display: flex; gap: 5px; padding: 6px 10px; overflow-x: auto; border-width: 0 0 1px; border-radius: 0; box-shadow: 0 4px 12px rgba(28,62,78,.04); scrollbar-width: none; }
+            .nav-card::-webkit-scrollbar { display: none; }
+            .nav-btn { flex: 0 0 auto; justify-content: center; gap: 6px; width: auto; min-height: 39px; padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+            .nav-icon { width: auto; font-size: 15px; }
+            .nav-count { display: none; }
+            main { padding: 18px 13px 0; }
+            .page-heading { align-items: center; margin-bottom: 15px; }
+            .page-heading h1 { font-size: 21px; }
+            .page-heading p { font-size: 11px; }
+            .heading-actions .btn { min-height: 36px; padding: 7px 10px; font-size: 11px; }
+            .stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 11px; }
+            .stat-card { min-height: 72px; gap: 9px; padding: 10px; }
+            .stat-icon { width: 35px; height: 35px; border-radius: 11px; font-size: 16px; }
+            .stat-value { font-size: 18px; }
+            .stat-label { font-size: 9px; }
+            .panel { padding: 14px; border-radius: 13px; }
+            .dashboard-grid > div:last-child { display: flex; flex-direction: column; gap: 0; }
+            .dashboard-grid > div:last-child .panel + .panel { margin-top: 12px; }
+            .form-grid { grid-template-columns: 1fr; gap: 10px; }
+            .field.full { grid-column: auto; }
+            .media-grid { gap: 8px; }
+            .media-info { padding: 8px; }
+            .chat-shell { min-height: 66vh; }
+            .chat-messages { max-height: 54vh; }
+            .chat-row { max-width: 90%; }
+            .chat-composer { grid-template-columns: 38px minmax(0,1fr) 68px; gap: 6px; }
+            .chat-composer .btn { min-height: 42px; padding: 7px 9px; font-size: 11px; }
+            .attach-button { width: 38px; height: 42px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-mark"><img src="../brand-flower.svg" alt="" aria-hidden="true"></div>
+            <div class="brand-copy">
+                <strong>مدیریت شعبه ۱</strong>
+                <small>فروشگاه جزیره · محیط آزمایشی</small>
+            </div>
+        </div>
+        <div class="header-tools">
+            <span class="demo-pill">نمونهٔ محلی · بدون همگام‌سازی</span>
+            <a class="user-select" href="../index.html">بازگشت به انبارگردانی</a>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar" aria-label="ناوبری">
+            <nav class="nav-card" aria-label="بخش‌های برنامه">
+                <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>نمای کلی</button>
+                <button class="nav-btn" data-page="tasks"><span class="nav-icon">☷</span>تسک‌ها <span class="nav-count" id="navTaskCount"></span></button>
+                <button class="nav-btn" data-page="media"><span class="nav-icon">▧</span>رسانه‌ها</button>
+                <button class="nav-btn" data-page="chat"><span class="nav-icon">◌</span>گفتگو <span class="nav-count" id="navChatCount"></span></button>
+            </nav>
+            <section class="branch-card">
+                <h2>شعبهٔ ۱</h2>
+                <p>فضای آزمایشی تیم شعبه</p>
+                <div class="branch-meta"><span class="online-dot"></span>اطلاعات روی همین مرورگر</div>
+            </section>
+        </aside>
+
+        <main id="mainContent" tabindex="-1"></main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const DB_NAME = 'jazire-branch1-demo';
+            const DB_VERSION = 1;
+            const STORE = 'records';
+            const MAX_FILE_BYTES = 30 * 1024 * 1024;
+            const STATUS = {
+                open: 'در انتظار',
+                progress: 'در حال انجام',
+                done: 'انجام‌شده'
+            };
+            const STAFF = ['شما'];
+            let db;
+            let activePage = 'home';
+            let taskFilter = 'all';
+            let toastTimer;
+
+            const main = document.getElementById('mainContent');
+            const toastElement = document.getElementById('toast');
+
+            function openDatabase() {
+                return new Promise((resolve, reject) => {
+                    if (!window.indexedDB) {
+                        reject(new Error('مرورگر ذخیره‌سازی محلی را پشتیبانی نمی‌کند'));
+                        return;
+                    }
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onupgradeneeded = () => {
+                        const database = request.result;
+                        if (!database.objectStoreNames.contains(STORE)) {
+                            database.createObjectStore(STORE, { keyPath: 'id' });
+                        }
+                    };
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error || new Error('خطا در بازکردن پایگاه داده'));
+                });
+            }
+
+            function allRecords() {
+                return new Promise((resolve, reject) => {
+                    const request = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
+                    request.onsuccess = () => resolve(request.result || []);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            function saveRecord(record) {
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction(STORE, 'readwrite');
+                    transaction.objectStore(STORE).put(record);
+                    transaction.oncomplete = () => resolve(record);
+                    transaction.onerror = () => reject(transaction.error || new Error('ذخیره انجام نشد'));
+                    transaction.onabort = () => reject(transaction.error || new Error('فضای ذخیره‌سازی کافی نیست'));
+                });
+            }
+
+            function removeRecord(id) {
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction(STORE, 'readwrite');
+                    transaction.objectStore(STORE).delete(id);
+                    transaction.oncomplete = resolve;
+                    transaction.onerror = () => reject(transaction.error);
+                });
+            }
+
+            function clearRecords() {
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction(STORE, 'readwrite');
+                    transaction.objectStore(STORE).clear();
+                    transaction.oncomplete = resolve;
+                    transaction.onerror = () => reject(transaction.error);
+                });
+            }
+
+            function escapeHtml(value) {
+                return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[char]);
+            }
+
+            function dateLabel(timestamp) {
+                try {
+                    return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' })
+                        .format(new Date(timestamp));
+                } catch (_) {
+                    return new Date(timestamp).toLocaleString('fa-IR');
+                }
+            }
+
+            function id() {
+                return window.crypto && crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : `demo-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+            }
+
+            function toast(message) {
+                toastElement.textContent = message;
+                toastElement.hidden = false;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { toastElement.hidden = true; }, 2800);
+            }
+
+            function currentUser() { return 'شما'; }
+            function recordsOf(records, type) { return records.filter(record => record.type === type); }
+            function sortedNewest(records) { return records.slice().sort((a, b) => b.createdAt - a.createdAt); }
+
+            function clearObjectUrls() {
+                document.querySelectorAll('[data-object-url]').forEach(element => {
+                    const url = element.getAttribute('data-object-url');
+                    if (url) URL.revokeObjectURL(url);
+                });
+            }
+
+            function mediaMarkup(record, className = '') {
+                if (!record.file) return '';
+                const url = URL.createObjectURL(record.file);
+                const isVideo = String(record.fileType || record.file.type).startsWith('video/');
+                if (isVideo) {
+                    return `<video class="${className} video" data-object-url="${url}" src="${url}" controls playsinline preload="metadata"></video>`;
+                }
+                if (String(record.fileType || record.file.type).startsWith('image/')) {
+                    return `<img class="${className}" data-object-url="${url}" src="${url}" alt="${escapeHtml(record.fileName || 'تصویر پیوست')}">`;
+                }
+                return `<a class="chat-file" data-object-url="${url}" href="${url}" download="${escapeHtml(record.fileName || 'فایل')}">⬇ ${escapeHtml(record.fileName || 'دریافت فایل')}</a>`;
+            }
+
+            function statusClass(status) { return status === 'done' ? 'done' : status === 'progress' ? 'progress' : 'open'; }
+            function taskPriorityClass(priority) { return priority === 'high' ? 'high' : priority === 'low' ? 'low' : ''; }
+            function taskCard(task, controls = false) {
+                const status = STATUS[task.status] || STATUS.open;
+                return `
+                    <article class="task-item" data-task-id="${escapeHtml(task.id)}">
+                        <span class="task-accent ${taskPriorityClass(task.priority)}"></span>
+                        <div>
+                            <div class="task-title">${escapeHtml(task.title)}</div>
+                            <div class="task-meta">${escapeHtml(task.assignee || 'بدون مسئول')} · ${task.dueDate ? `موعد ${escapeHtml(task.dueDate)}` : 'بدون موعد'} · ${escapeHtml(dateLabel(task.createdAt))}</div>
+                        </div>
+                        ${controls
+                            ? `<div class="task-controls">
+                                <select class="task-status" aria-label="وضعیت تسک">
+                                    ${Object.entries(STATUS).map(([key, label]) => `<option value="${key}" ${task.status === key ? 'selected' : ''}>${label}</option>`).join('')}
+                                </select>
+                                <button class="btn danger small delete-task" type="button" aria-label="حذف تسک">حذف</button>
+                               </div>`
+                            : `<span class="status ${statusClass(task.status)}">${status}</span>`}
+                    </article>`;
+            }
+
+            function emptyState(title, text) {
+                return `<div class="empty-state"><div><strong>${title}</strong>${text}</div></div>`;
+            }
+
+            function pageHeading(title, subtitle, action = '') {
+                return `<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div>${action ? `<div class="heading-actions">${action}</div>` : ''}</div>`;
+            }
+
+            function dashboardPage(records) {
+                const tasks = sortedNewest(recordsOf(records, 'task'));
+                const chat = sortedNewest(recordsOf(records, 'chat'));
+                const media = records.filter(record => record.file);
+                const openTasks = tasks.filter(task => task.status !== 'done').length;
+                const activeTasks = tasks.filter(task => task.status === 'progress').length;
+                const doneTasks = tasks.filter(task => task.status === 'done').length;
+                const chatCount = chat.length;
+                const actions = `<button class="btn" type="button" data-action="new-task">＋ تسک جدید</button>`;
+
+                return `${pageHeading('مدیریت شعبه ۱', 'کارها و گفتگوهای تیم را در یک نگاه دنبال کنید.', actions)}
+                    <section class="stats" aria-label="خلاصهٔ شعبه">
+                        <article class="stat-card"><span class="stat-icon">☷</span><div><span class="stat-value">${tasks.length}</span><span class="stat-label">کل تسک‌ها</span></div></article>
+                        <article class="stat-card"><span class="stat-icon">◷</span><div><span class="stat-value">${openTasks}</span><span class="stat-label">باز و در انتظار</span></div></article>
+                        <article class="stat-card"><span class="stat-icon">✓</span><div><span class="stat-value">${doneTasks}</span><span class="stat-label">انجام‌شده</span></div></article>
+                        <article class="stat-card"><span class="stat-icon">▧</span><div><span class="stat-value">${media.length}</span><span class="stat-label">عکس و ویدئو</span></div></article>
+                    </section>
+                    <div class="dashboard-grid">
+                        <div>
+                            <section class="panel">
+                                <div class="panel-heading"><div><h2>تسک‌های اخیر</h2><p>${activeTasks} تسک در حال انجام</p></div><button class="text-link" type="button" data-page-link="tasks">مشاهدهٔ همه</button></div>
+                                <div class="task-list">${tasks.length ? tasks.slice(0, 5).map(task => taskCard(task)).join('') : emptyState('هنوز تسکی ثبت نشده', 'برای شروع، یک کار برای تیم شعبه تعریف کنید.')}</div>
+                            </section>
+                        </div>
+                        <div>
+                            <section class="panel">
+                                <div class="panel-heading"><div><h2>گفتگوی اخیر</h2><p>${chatCount} پیام در نمونه</p></div><button class="text-link" type="button" data-page-link="chat">رفتن به گفتگو</button></div>
+                                <div class="feed-list">${chat.length ? chat.slice(0, 4).map(message => `<article class="feed-item"><span class="avatar">${escapeHtml(message.author.slice(0, 1))}</span><div class="feed-body"><div class="feed-name">${escapeHtml(message.author)}<span class="feed-time">${escapeHtml(dateLabel(message.createdAt))}</span></div><div class="feed-text">${escapeHtml(message.text || 'رسانه ارسال شد')}</div>${message.file ? `<div class="feed-attachment">${String(message.fileType).startsWith('video/') ? '🎬 ویدئو' : '▧ پیوست رسانه'}</div>` : ''}</div></article>`).join('') : emptyState('گفتگو هنوز شروع نشده', 'پیام‌های آزمایشی تیم در این بخش نمایش داده می‌شوند.')}</div>
+                            </section>
+                            <section class="panel">
+                                <div class="panel-heading"><div><h2>وضعیت نمونه</h2><p>برای بررسی گردش کار شعبه</p></div></div>
+                                <p style="margin:0;color:var(--muted);font-size:12px">تسک‌ها و گفتگوهای شخصی شما در همین مرورگر ذخیره می‌شوند و برای کاربر دیگری ارسال نمی‌شوند.</p>
+                            </section>
+                        </div>
+                    </div>
+                    <p class="privacy-note">این نسخه برای نمایش و آزمایش رابط است؛ اطلاعات، عکس‌ها و ویدئوها فقط در همین مرورگر ذخیره می‌شوند و برای کاربران دیگر قابل مشاهده نیستند.</p>`;
+            }
+
+            function tasksPage(records) {
+                const tasks = sortedNewest(recordsOf(records, 'task'));
+                const filtered = taskFilter === 'all' ? tasks : tasks.filter(task => task.status === taskFilter);
+                return `${pageHeading('تسک‌های شعبه', 'کارها را تعریف کنید و وضعیت انجام آن‌ها را دنبال کنید.')}
+                    <section class="panel">
+                        <div class="panel-heading"><div><h2>ایجاد تسک</h2><p>مسئول، اولویت و موعد را مشخص کنید.</p></div></div>
+                        <form id="taskForm">
+                            <div class="form-grid">
+                                <div class="field full"><label for="taskTitle">عنوان کار *</label><input id="taskTitle" name="title" maxlength="160" placeholder="مثلاً: بررسی بار دریافتی امروز" required></div>
+                                <div class="field"><label for="taskAssignee">مسئول انجام</label><select id="taskAssignee" name="assignee"><option value="">انتخاب مسئول</option>${STAFF.map(person => `<option>${person}</option>`).join('')}</select></div>
+                                <div class="field"><label for="taskDue">موعد انجام</label><input id="taskDue" name="dueDate" type="date"></div>
+                                <div class="field"><label for="taskPriority">اولویت</label><select id="taskPriority" name="priority"><option value="normal">معمولی</option><option value="high">بالا</option><option value="low">پایین</option></select></div>
+                                <div class="field"><label for="taskStatus">وضعیت اولیه</label><select id="taskStatus" name="status"><option value="open">در انتظار</option><option value="progress">در حال انجام</option><option value="done">انجام‌شده</option></select></div>
+                                <div class="field full"><label for="taskDescription">توضیحات (اختیاری)</label><textarea id="taskDescription" name="description" maxlength="1000" placeholder="جزئیات لازم برای انجام کار"></textarea></div>
+                            </div>
+                            <div class="form-actions"><button class="btn" type="submit">＋ ثبت تسک</button></div>
+                        </form>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-heading"><div><h2>فهرست تسک‌ها</h2><p>${tasks.length} مورد ثبت شده</p></div></div>
+                        <div class="task-filters">
+                            ${[['all','همه'],['open','در انتظار'],['progress','در حال انجام'],['done','انجام‌شده']].map(([key,label]) => `<button class="filter-btn ${taskFilter === key ? 'active' : ''}" type="button" data-filter="${key}">${label}</button>`).join('')}
+                        </div>
+                        <div class="task-full-list">${filtered.length ? filtered.map(task => taskCard(task, true)).join('') : emptyState('تسکی در این فهرست نیست', 'می‌توانید از فرم بالا یک تسک جدید ثبت کنید.')}</div>
+                    </section>
+                    <p class="privacy-note">تغییر وضعیت و تسک‌ها در همین مرورگر ذخیره می‌شوند؛ برای استفادهٔ واقعی تیمی باید حساب کاربری و سرور مشترک اضافه شود.</p>`;
+            }
+
+            function mediaPage(records) {
+                const media = sortedNewest(records.filter(record => record.file));
+                return `${pageHeading('رسانه‌های شعبه', 'عکس‌ها و ویدئوهای آزمایشی را بارگذاری و مرور کنید.')}
+                    <section class="panel">
+                        <div class="panel-heading"><div><h2>افزودن عکس یا ویدئو</h2><p>در این نمونه، هر فایل حداکثر ۳۰ مگابایت است.</p></div></div>
+                        <form id="mediaForm">
+                            <div class="form-grid">
+                                <div class="field"><label for="mediaFile">انتخاب عکس یا ویدئو</label><input id="mediaFile" type="file" accept="image/*,video/*" multiple required></div>
+                                <div class="field"><label for="mediaCaption">توضیح (اختیاری)</label><input id="mediaCaption" maxlength="180" placeholder="مثلاً: بار جدید رسیده"></div>
+                            </div>
+                            <div class="form-actions"><button class="btn" type="submit">بارگذاری در نمونه</button></div>
+                        </form>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-heading"><div><h2>گالری رسانه‌ها</h2><p>${media.length} عکس یا ویدئو</p></div></div>
+                        <div class="media-grid">${media.length ? media.map(item => `<article class="media-card" data-media-id="${escapeHtml(item.id)}">
+                            <div class="media-preview">${mediaMarkup(item)}</div>
+                            <div class="media-info"><div class="media-name" title="${escapeHtml(item.fileName)}">${escapeHtml(item.caption || item.fileName || 'رسانه')}</div><div class="media-meta">${escapeHtml(item.author)} · ${escapeHtml(dateLabel(item.createdAt))}</div><button class="media-delete" type="button" data-delete-media="${escapeHtml(item.id)}">حذف از نمونه</button></div>
+                        </article>`).join('') : emptyState('هنوز رسانه‌ای بارگذاری نشده', 'بعد از افزودن فایل، عکس‌ها و ویدئوها اینجا دیده می‌شوند.')}</div>
+                    </section>
+                    <p class="privacy-note">رسانه‌ها فقط در فضای ذخیره‌سازی همین مرورگر هستند. این نمونه آن‌ها را به اینترنت یا کاربران دیگر ارسال نمی‌کند.</p>`;
+            }
+
+            function chatPage(records) {
+                const messages = recordsOf(records, 'chat').sort((a, b) => a.createdAt - b.createdAt);
+                return `${pageHeading('گفتگوی شعبه ۱', 'پیام آزمایشی و پیوست رسانه در فضای شعبه.')}
+                    <section class="panel chat-shell">
+                        <div class="chat-topline"><div><strong>گروه کاری شعبه ۱</strong><small>گفتگوی آزمایشی · ${messages.length} پیام</small></div><span class="status progress">محلی</span></div>
+                        <div id="chatMessages" class="chat-messages" aria-live="polite">
+                            ${messages.length ? messages.map(message => {
+                                const mine = message.author === currentUser();
+                                return `<article class="chat-row ${mine ? 'mine' : ''}">
+                                    <div class="chat-author">${escapeHtml(message.author)}</div>
+                                    <div class="chat-bubble">${message.text ? `<div>${escapeHtml(message.text).replace(/\\n/g, '<br>')}</div>` : ''}
+                                        ${message.file ? mediaMarkup(message, 'chat-attachment') : ''}
+                                        ${message.fileName && !String(message.fileType).startsWith('image/') && !String(message.fileType).startsWith('video/') ? `<div>${escapeHtml(message.fileName)}</div>` : ''}
+                                    </div>
+                                    <div class="chat-time">${escapeHtml(dateLabel(message.createdAt))}</div>
+                                </article>`;
+                            }).join('') : emptyState('پیامی ثبت نشده', 'اولین پیام آزمایشی شعبه را ارسال کنید.')}
+                        </div>
+                        <form id="chatForm" class="chat-composer">
+                            <label class="attach-button" for="chatFile" title="پیوست عکس یا ویدئو" aria-label="پیوست عکس یا ویدئو">＋</label>
+                            <textarea id="chatText" class="message-input" rows="1" maxlength="1500" placeholder="پیام خود را بنویسید…" aria-label="متن پیام"></textarea>
+                            <button class="btn" type="submit">ارسال</button>
+                            <input id="chatFile" type="file" accept="image/*,video/*" hidden>
+                            <div id="chatFileName" class="attach-name" hidden></div>
+                        </form>
+                    </section>
+                    <p class="privacy-note">این چت فقط برای نمایش عملکرد رابط است و پیام آن برای کاربران دیگر ارسال نمی‌شود.</p>`;
+            }
+
+            function clearPageObjectUrls() {
+                main.querySelectorAll('[data-object-url]').forEach(element => {
+                    const url = element.getAttribute('data-object-url');
+                    if (url) URL.revokeObjectURL(url);
+                });
+            }
+
+            async function render() {
+                clearPageObjectUrls();
+                const records = await allRecords();
+                const tasks = recordsOf(records, 'task');
+                const messages = recordsOf(records, 'chat');
+                document.getElementById('navTaskCount').textContent = tasks.length || '';
+                document.getElementById('navChatCount').textContent = messages.length || '';
+                document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.page === activePage));
+                if (activePage === 'tasks') main.innerHTML = tasksPage(records);
+                else if (activePage === 'media') main.innerHTML = mediaPage(records);
+                else if (activePage === 'chat') main.innerHTML = chatPage(records);
+                else main.innerHTML = dashboardPage(records);
+                bindPageEvents();
+                if (activePage === 'chat') {
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+
+            function bindPageEvents() {
+                main.querySelectorAll('[data-action="new-task"]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        activePage = 'tasks';
+                        render().then(() => document.getElementById('taskTitle')?.focus());
+                    });
+                });
+                main.querySelectorAll('[data-page-link]').forEach(button => {
+                    button.addEventListener('click', () => navigate(button.dataset.pageLink));
+                });
+                main.querySelectorAll('.filter-btn').forEach(button => {
+                    button.addEventListener('click', () => {
+                        taskFilter = button.dataset.filter;
+                        render();
+                    });
+                });
+                main.querySelectorAll('.task-status').forEach(select => {
+                    select.addEventListener('change', async event => {
+                        const card = event.target.closest('[data-task-id]');
+                        const records = await allRecords();
+                        const task = records.find(record => record.id === card.dataset.taskId && record.type === 'task');
+                        if (!task) return;
+                        task.status = event.target.value;
+                        task.updatedAt = Date.now();
+                        task.updatedBy = currentUser();
+                        await saveRecord(task);
+                        toast('وضعیت تسک به‌روزرسانی شد');
+                        render();
+                    });
+                });
+                main.querySelectorAll('.delete-task').forEach(button => {
+                    button.addEventListener('click', async event => {
+                        const card = event.target.closest('[data-task-id]');
+                        if (!card || !confirm('این تسک از نمونهٔ محلی حذف شود؟')) return;
+                        await removeRecord(card.dataset.taskId);
+                        toast('تسک حذف شد');
+                        render();
+                    });
+                });
+                main.querySelectorAll('[data-delete-media]').forEach(button => {
+                    button.addEventListener('click', async () => {
+                        if (!confirm('این رسانه از نمونهٔ محلی حذف شود؟')) return;
+                        await removeRecord(button.dataset.deleteMedia);
+                        toast('رسانه حذف شد');
+                        render();
+                    });
+                });
+                document.getElementById('taskForm')?.addEventListener('submit', createTask);
+                document.getElementById('mediaForm')?.addEventListener('submit', uploadMedia);
+                document.getElementById('chatForm')?.addEventListener('submit', sendMessage);
+                document.getElementById('chatFile')?.addEventListener('change', event => {
+                    const file = event.target.files[0];
+                    const name = document.getElementById('chatFileName');
+                    name.textContent = file ? `پیوست: ${file.name} · ${formatBytes(file.size)}` : '';
+                    name.hidden = !file;
+                });
+                document.getElementById('chatText')?.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault();
+                        document.getElementById('chatForm').requestSubmit();
+                    }
+                });
+            }
+
+            function navigate(page) {
+                activePage = page;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            async function createTask(event) {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                const title = String(data.get('title') || '').trim();
+                if (!title) return;
+                const task = {
+                    id: id(), type: 'task', title,
+                    description: String(data.get('description') || '').trim(),
+                    assignee: String(data.get('assignee') || ''),
+                    dueDate: String(data.get('dueDate') || ''),
+                    priority: String(data.get('priority') || 'normal'),
+                    status: String(data.get('status') || 'open'),
+                    author: currentUser(), createdAt: Date.now()
+                };
+                try {
+                    await saveRecord(task);
+                    toast('تسک در نمونه ثبت شد');
+                    render();
+                } catch (error) {
+                    toast(error.name === 'QuotaExceededError' ? 'فضای ذخیرهٔ مرورگر کافی نیست' : 'ذخیرهٔ تسک انجام نشد');
+                }
+            }
+
+            function acceptableFile(file) {
+                if (!file) return false;
+                if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                    toast('فقط عکس یا ویدئو انتخاب کنید');
+                    return false;
+                }
+                if (file.size > MAX_FILE_BYTES) {
+                    toast('حجم هر فایل در نمونه حداکثر ۳۰ مگابایت است');
+                    return false;
+                }
+                return true;
+            }
+
+            function formatBytes(bytes) {
+                if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} کیلوبایت`;
+                return `${(bytes / (1024 * 1024)).toFixed(1)} مگابایت`;
+            }
+
+            async function uploadMedia(event) {
+                event.preventDefault();
+                const input = document.getElementById('mediaFile');
+                const files = Array.from(input.files || []);
+                if (!files.length) return;
+                if (!files.every(acceptableFile)) return;
+                const caption = document.getElementById('mediaCaption').value.trim();
+                try {
+                    for (const file of files) {
+                        await saveRecord({
+                            id: id(), type: 'media', author: currentUser(), createdAt: Date.now(),
+                            caption, fileName: file.name, fileType: file.type, fileSize: file.size, file
+                        });
+                    }
+                    toast(files.length > 1 ? `${files.length} فایل به نمونه افزوده شد` : 'رسانه به نمونه افزوده شد');
+                    render();
+                } catch (error) {
+                    toast(error.name === 'QuotaExceededError' ? 'فضای مرورگر برای ذخیرهٔ این فایل کافی نیست' : 'بارگذاری رسانه انجام نشد');
+                }
+            }
+
+            async function sendMessage(event) {
+                event.preventDefault();
+                const textInput = document.getElementById('chatText');
+                const fileInput = document.getElementById('chatFile');
+                const text = textInput.value.trim();
+                const file = fileInput.files[0];
+                if (!text && !file) return;
+                if (file && !acceptableFile(file)) return;
+                const message = {
+                    id: id(), type: 'chat', author: currentUser(), text, createdAt: Date.now()
+                };
+                if (file) {
+                    message.file = file;
+                    message.fileName = file.name;
+                    message.fileType = file.type;
+                    message.fileSize = file.size;
+                }
+                try {
+                    await saveRecord(message);
+                    render();
+                } catch (error) {
+                    toast(error.name === 'QuotaExceededError' ? 'فضای مرورگر برای پیوست کافی نیست' : 'ارسال پیام انجام نشد');
+                }
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', () => navigate(button.dataset.page));
+            });
+            openDatabase()
+                .then(database => { db = database; return render(); })
+                .catch(error => {
+                    main.innerHTML = `${pageHeading('مدیریت شعبه ۱', 'ذخیره‌سازی نمونه در دسترس نیست.')}
+                        <section class="panel">${emptyState('این مرورگر از ذخیره‌سازی محلی پشتیبانی نمی‌کند', 'نمونه را از طریق یک مرورگر به‌روز و نشانی localhost یا HTTPS باز کنید.')}</section>`;
+                    console.error(error);
+                });
+
+            window.addEventListener('beforeunload', clearObjectUrls);
+        })();
+    </script>
+</body>
+</html>
